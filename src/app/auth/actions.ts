@@ -2,12 +2,25 @@
 import { redirect } from "next/navigation";
 import { supabase } from "@/lib/supabase/server";
 import { destination } from "@/lib/supabase/config";
+import { recoveryProof, validRecoveryProof } from "@/lib/recovery-proof";
 import { cookies } from "next/headers";
 
 export async function authenticate(
-  _: { error?: string; verify?: boolean; email?: string },
+  _: {
+    error?: string;
+    verify?: boolean;
+    email?: string;
+    passwordStep?: boolean;
+    sentAt?: number;
+  },
   form: FormData,
-) {
+): Promise<{
+  error?: string;
+  verify?: boolean;
+  email?: string;
+  passwordStep?: boolean;
+  sentAt?: number;
+}> {
   const db = await supabase();
   if (!db)
     return {
@@ -22,7 +35,8 @@ export async function authenticate(
   const failure = {
     error: "Couldn’t reach the sign-in service. Please try again.",
     email,
-    verify: mode === "verify",
+    verify: mode === "verify" || mode === "resend",
+    passwordStep: mode === "reset",
   };
   let target = next;
   try {
@@ -49,6 +63,11 @@ export async function authenticate(
     } else {
       if (!/^\S+@\S+\.\S+$/.test(email))
         return { ...failure, error: "Enter a valid email address." };
+      if (
+        (mode === "verify" || mode === "recovery-verify") &&
+        !/^[0-9]{6}$/.test(otp)
+      )
+        return { ...failure, error: "Enter the 6-digit code from your email." };
       if ((mode === "signup" || mode === "reset") && password.length < 8)
         return { ...failure, error: "Use at least 8 characters." };
       if (mode === "signup") {
@@ -61,7 +80,7 @@ export async function authenticate(
                 ? "Choose a stronger password."
                 : "Couldn’t create an account. Try logging in or requesting another code.",
           };
-        if (!data.session) return { email, verify: true };
+        if (!data.session) return { email, verify: true, sentAt: Date.now() };
       } else if (mode === "verify") {
         const { error } = await db.auth.verifyOtp({
           type: "email",
@@ -79,11 +98,12 @@ export async function authenticate(
         return {
           email,
           verify: true,
+          sentAt: error ? undefined : Date.now(),
           error: error
             ? "Please wait before requesting another code."
             : undefined,
         };
-      } else if (mode === "forgot") {
+      } else if (mode === "forgot" || mode === "recovery-resend") {
         const { error } = await db.auth.resetPasswordForEmail(email);
         if (error && error.status === 429)
           return {
@@ -91,7 +111,10 @@ export async function authenticate(
             error: "Please wait before requesting another code.",
           };
         if (error && (!error.status || error.status >= 500)) return failure;
+        if (mode === "recovery-resend")
+          return { email, sentAt: Date.now(), passwordStep: false };
         const jar = await cookies();
+        jar.delete("gadar-recovery-proof");
         jar.set("gadar-recovery", email, {
           httpOnly: true,
           sameSite: "lax",
@@ -100,27 +123,67 @@ export async function authenticate(
           secure: process.env.NODE_ENV === "production",
         });
         target = "/reset-password";
-      } else if (mode === "reset") {
-        if (password !== form.get("confirm"))
-          return { email, error: "Your passwords don’t match." };
-        const { error } = await db.auth.verifyOtp({
+      } else if (mode === "recovery-verify") {
+        const { data, error } = await db.auth.verifyOtp({
           type: "recovery",
           email,
           token: otp,
         });
-        if (error)
+        if (error || !data.session)
           return {
             email,
-            error: "That code is invalid or expired. Request a new code.",
+            error: "That code is invalid or expired. Try again or resend it.",
+          };
+        const jar = await cookies();
+        jar.set(
+          "gadar-recovery-proof",
+          recoveryProof(data.session.access_token),
+          {
+            httpOnly: true,
+            sameSite: "lax",
+            path: "/",
+            maxAge: 600,
+            secure: process.env.NODE_ENV === "production",
+          },
+        );
+        return { email, passwordStep: true };
+      } else if (mode === "reset") {
+        const jar = await cookies();
+        const {
+          data: { session },
+        } = await db.auth.getSession();
+        const {
+          data: { user },
+        } = await db.auth.getUser();
+        if (
+          !session ||
+          !user ||
+          !validRecoveryProof(
+            jar.get("gadar-recovery-proof")?.value,
+            session.access_token,
+          )
+        )
+          return {
+            email,
+            passwordStep: false,
+            error: "Verify a new code before changing your password.",
+          };
+        if (password !== form.get("confirm"))
+          return {
+            email,
+            passwordStep: true,
+            error: "Your passwords don’t match.",
           };
         const updated = await db.auth.updateUser({ password });
-        await db.auth.signOut({ scope: "global" });
         if (updated.error)
           return {
             email,
-            error:
-              "Couldn’t change the password. Request another code and use a different password.",
+            passwordStep: true,
+            error: "Choose a different password and try again.",
           };
+        jar.delete("gadar-recovery-proof");
+        jar.set("gadar-recovery", "", { path: "/reset-password", maxAge: 0 });
+        await db.auth.signOut({ scope: "global" });
         target = "/login?reset=1";
       } else if (mode === "login") {
         const { error } = await db.auth.signInWithPassword({ email, password });

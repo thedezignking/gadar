@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { currentUser } from "@/lib/supabase/server";
+import { currentUser, supabase } from "@/lib/supabase/server";
+import { validRecoveryProof } from "@/lib/recovery-proof";
 import { config, destination } from "@/lib/supabase/config";
 import { AuthForm, type Mode } from "./auth-form";
 
@@ -28,11 +29,25 @@ export default async function AuthScreen({
         : p.signedout === "1"
           ? "You’ve signed out."
           : "";
+  let recoveryReady = false;
+  if (mode === "reset") {
+    const user = await currentUser();
+    const db = await supabase();
+    const session =
+      user && db ? (await db.auth.getSession()).data.session : null;
+    recoveryReady =
+      !!session &&
+      validRecoveryProof(
+        (await cookies()).get("gadar-recovery-proof")?.value,
+        session.access_token,
+      );
+  }
   return (
     <AuthForm
       mode={mode}
       next={next}
       initialEmail={email}
+      recoveryReady={recoveryReady}
       notice={notice}
       connected={!!config()}
       google={

@@ -1,10 +1,11 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { EyeIcon, EyeSlashIcon, GoogleLogoIcon } from "@phosphor-icons/react";
 import { authenticate } from "@/app/auth/actions";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
+import { CodeInput } from "./code-input";
 
 const copy = {
   login: ["Welcome back", "Log in to manage your events.", "Log in"],
@@ -25,7 +26,7 @@ const copy = {
   ],
   reset: [
     "Reset your password",
-    "If your account exists, check your inbox for a reset code.",
+    "Choose a new password to secure your account.",
     "Update password",
   ],
 };
@@ -77,6 +78,7 @@ export function AuthForm({
   notice,
   connected,
   google,
+  recoveryReady = false,
 }: {
   mode: Mode;
   next: string;
@@ -84,13 +86,42 @@ export function AuthForm({
   notice: string;
   connected: boolean;
   google: boolean;
+  recoveryReady?: boolean;
 }) {
   const [state, action, busy] = useActionState(
     authenticate,
-    {} as { error?: string; verify?: boolean; email?: string },
+    {} as {
+      error?: string;
+      verify?: boolean;
+      email?: string;
+      passwordStep?: boolean;
+      sentAt?: number;
+    },
   );
-  const step = state.verify ? "verify" : mode;
-  const [heading, hint, cta] = copy[step];
+  const [editingEmail, setEditingEmail] = useState(false);
+  const [startedAt] = useState(() => (mode === "reset" ? Date.now() : 0));
+  const [now, setNow] = useState(Date.now);
+  const seconds = Math.max(
+    0,
+    Math.ceil(((state.sentAt || startedAt) + 60_000 - now) / 1000),
+  );
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const step = editingEmail
+    ? mode
+    : state.verify
+      ? "verify"
+      : mode === "reset" && !(state.passwordStep ?? recoveryReady)
+        ? "recovery-verify"
+        : mode;
+  const verifying = step === "verify" || step === "recovery-verify";
+  const email = state.email || initialEmail;
+  const [heading, hint, cta] =
+    step === "recovery-verify"
+      ? ["Check your email", "", "Verify code"]
+      : copy[step];
   const basic = step === "login" || step === "signup";
   const query =
     next === "/dashboard" ? "" : "?next=" + encodeURIComponent(next);
@@ -100,11 +131,42 @@ export function AuthForm({
         <input type="hidden" name="mode" value="google" />
         <input type="hidden" name="next" value={next} />
       </form>
-      <form action={action} className="auth-form">
+      <form
+        action={action}
+        className={`auth-form ${basic ? "" : "auth-focused"}`}
+        onSubmit={() => setEditingEmail(false)}
+      >
         <input type="hidden" name="next" value={next} />
+        <div className="auth-back-slot">
+          {!basic && (
+            <Link className="auth-back" href={"/login" + query}>
+              ← Back to login
+            </Link>
+          )}
+        </div>
         <div>
-          <h1>{heading}</h1>
-          <p>{hint}</p>
+          <h1 tabIndex={-1}>{heading}</h1>
+          {verifying ? (
+            <p>
+              Enter the code sent to <strong>{email}</strong>.
+            </p>
+          ) : (
+            <p>{hint}</p>
+          )}
+          {verifying &&
+            (step === "verify" ? (
+              <button
+                className="auth-change"
+                type="button"
+                onClick={() => setEditingEmail(true)}
+              >
+                Change email
+              </button>
+            ) : (
+              <Link className="auth-change" href="/forgot-password">
+                Change email
+              </Link>
+            ))}
         </div>
         {notice && !state.error && (
           <p className="notice" role="status">
@@ -127,32 +189,22 @@ export function AuthForm({
             <div className="line">or</div>
           </>
         )}
-        <label>
-          Email address
-          <Input
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            placeholder="you@example.com"
-            defaultValue={state.email || initialEmail}
-            readOnly={step === "verify"}
-          />
-        </label>
-        {(step === "verify" || step === "reset") && (
+        {verifying || step === "reset" ? (
+          <input type="hidden" name="email" value={email} />
+        ) : (
           <label>
-            Confirmation code
+            Email address
             <Input
-              type="text"
-              name="otp"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]{6,10}"
+              name="email"
+              type="email"
+              autoComplete="email"
               required
-              placeholder="Enter the code"
+              placeholder="you@example.com"
+              defaultValue={email}
             />
           </label>
         )}
+        {verifying && <CodeInput />}
         {(basic || step === "reset") && (
           <Password
             label={step === "reset" ? "New password" : "Password"}
@@ -195,28 +247,32 @@ export function AuthForm({
               {step === "login" ? "Sign up" : "Log in"}
             </Link>
           </p>
-        ) : (
-          <>
-            {step === "verify" && (
+        ) : verifying ? (
+          <p className="auth-resend">
+            Didn’t receive it?{" "}
+            {step === "verify" ? (
               <button
-                className="resend"
                 name="mode"
                 type="submit"
                 value="resend"
                 formNoValidate
-                disabled={busy}
+                disabled={busy || seconds > 0}
               >
-                Resend code
+                {seconds > 0 ? `Resend in ${seconds}s` : "Resend code"}
+              </button>
+            ) : (
+              <button
+                name="mode"
+                type="submit"
+                value="recovery-resend"
+                formNoValidate
+                disabled={busy || seconds > 0}
+              >
+                {seconds > 0 ? `Resend in ${seconds}s` : "Resend code"}
               </button>
             )}
-            {step === "reset" && (
-              <Link href="/forgot-password">Request another code</Link>
-            )}
-            <Link className="text-center" href={"/login" + query}>
-              Back to login
-            </Link>
-          </>
-        )}
+          </p>
+        ) : null}
       </form>
     </>
   );
