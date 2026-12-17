@@ -73,7 +73,22 @@ await db.exec("reset role;update events set visibility='unlisted'");
 await as();
 assert.equal((await rows("events")).length, 0);
 assert.equal((await rows("ticket_types")).length, 0);
+await db.exec("reset role");
+await db.exec(await readFile(new URL("../migrations/202612170001_onboarding.sql",import.meta.url),"utf8"));
+await as(b);
+await assert.rejects(db.exec("select complete_onboarding('Sam','',null,null)"),/Invalid organizer/);
+assert.equal((await rows("profiles")).length,0,"Invalid onboarding must leave no profile");
+await assert.rejects(db.exec(`select complete_onboarding('Sam','Sam Studio',null,'${a}/logo.png')`),/Invalid artwork owner/);
+const first=(await db.query("select complete_onboarding('Sam','Sam Studio','Hello',null) as id")).rows[0].id;
+const second=(await db.query("select complete_onboarding('Sam','Changed',null,null) as id")).rows[0].id;
+assert.equal(first,second);
+assert.equal((await rows("organizers")).length,1);
+assert.equal((await rows("organizers"))[0].name,"Sam Studio");
+assert.equal((await rows("profiles"))[0].full_name,"Sam");
+assert.equal((await rows("organizer_members")).length,1);
+await as();
+await assert.rejects(db.exec("select complete_onboarding('Sam','Host',null,null)"),/permission denied/);
 await db.close();
 console.log(
-  "Migration, owner isolation, private storage, draft, public and unlisted checks passed",
+  "Migration, owner isolation, private storage, draft, public and unlisted and atomic onboarding checks passed",
 );

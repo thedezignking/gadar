@@ -207,3 +207,9 @@ Complete one unchecked item at a time. Record the changed routes, checks run, un
 ## Later
 
 Prioritize offline scanning after V1. Reserved seating, marketing automation, sponsorship management, native apps and enterprise features stay outside this plan.
+
+## B3 · Organizer onboarding
+
+Implemented the single-screen form at /onboarding, with full name, public organizer name, optional image and bio. Email is taken from authentication. The hosted save transaction and dashboard guards are wired. Local review uses an explicitly labelled tab preview until Supabase is configured.
+
+Verified local preview submission and persistence on refresh, plus in-memory database validation, repeat submissions, membership creation and anonymous access rejection. Hosted completion, upload and return routing remain pending. The next visual phase is B4, the organizer dashboard.

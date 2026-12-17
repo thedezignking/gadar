@@ -14,3 +14,11 @@ The gallery and discovery routes work without Supabase. No Docker or CLI is need
 ## Offline check
 
 Run `npm run test:db`. This uses an ephemeral PostgreSQL engine with stand-ins for auth.uid(), auth.users and storage metadata. It checks SQL grants, row policies and record transitions. It does not exercise the hosted Auth, Storage or Data APIs.
+
+## B3 organizer onboarding
+
+Apply 202612170001_onboarding.sql after the B1 migration. It exposes a security-invoker transaction that validates and creates the profile, organizer and ownership together. It uses the signed-in user ID and serializes repeat submissions. The app requires a completed organizer before opening either dashboard route.
+
+While environment variables are absent, /onboarding offers a labelled preview with sample details stored in sessionStorage for that tab. Photo previews use temporary object URLs and are not persisted. Production saves require authentication and never trust preview storage.
+
+Chosen form limits are 160 characters per name, 500 characters for the optional bio and 2 MB for JPG, PNG or WebP artwork. Hosted checks remain pending for file upload, rollback on failure, retry, Google name prefill and return routing after completion.

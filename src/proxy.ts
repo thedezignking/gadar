@@ -31,5 +31,6 @@ export const config = {
     "/forgot-password",
     "/reset-password",
     "/dashboard/:path*",
+    "/onboarding",
   ],
 };
