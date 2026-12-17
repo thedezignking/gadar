@@ -12,6 +12,21 @@ import type { Listing } from "@/lib/events";
 import { designs } from "@/lib/posters";
 export function Artwork({ item, eager }: { item: Listing; eager?: boolean }) {
   const [failed, fail] = useState(false);
+  if (item.image && !failed)
+    return (
+      // Public artwork is an immutable Supabase upload, served as stored.
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        className={
+          "absolute inset-0 size-full " +
+          (item.fit === "cover" ? "object-cover" : "object-contain")
+        }
+        loading={eager ? "eager" : "lazy"}
+        onError={() => fail(true)}
+        src={item.image}
+        alt=""
+      />
+    );
   const art = failed
     ? ["#ffbd71", "#542746", "#c53b16", "Gadar"]
     : designs[item.art];
@@ -123,7 +138,7 @@ export function Card({ item: e, back }: { item: Listing; back?: string }) {
     <Link className="event-card" href={path(e.id, back)}>
       <div className="square">
         <Artwork item={e} />
-        <span className="demo">Demo</span>
+        {!e.live && <span className="demo">Demo</span>}
       </div>
       <p className="mt-4 text-sm font-semibold text-primary">
         {e.when} · {e.time} WAT
@@ -131,7 +146,9 @@ export function Card({ item: e, back }: { item: Listing; back?: string }) {
       <h3 className="my-1 text-lg">{e.title}</h3>
       <p className="flex items-center gap-1 text-sm text-muted-foreground">
         <MapPinIcon size={16} />
-        {e.city === "Online" ? "Online" : e.venue + ", " + e.city}
+        {e.city === "Online"
+          ? "Online"
+          : [e.venue, e.city].filter(Boolean).join(", ")}
       </p>
       <p className="mt-2 font-semibold">{e.cost}</p>
     </Link>

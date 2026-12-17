@@ -268,7 +268,13 @@ export function eventsFor(day: number) {
     },
   );
 }
-export type Listing = ReturnType<typeof eventsFor>[number];
+export type Listing = ReturnType<typeof eventsFor>[number] & {
+  /** A real published event rather than a demo listing. */
+  live?: boolean;
+  /** Public artwork URL for live events. */
+  image?: string;
+  fit?: "contain" | "cover";
+};
 export const defaults = {
   q: "",
   city: cities[0],

@@ -30,6 +30,7 @@ import {
   prices,
   matches,
   type Filters,
+  type Listing,
 } from "@/lib/events";
 import { Card, Featured } from "./cards";
 import { Search, Pick, FilterForm } from "./filters";
@@ -59,10 +60,21 @@ function state(params: URLSearchParams) {
   if (f.sort !== "Newly added") f.sort = defaults.sort;
   return f;
 }
-export default function Discovery({ day }: { day: number }) {
+export default function Discovery({
+  day,
+  live,
+  liveFailed,
+}: {
+  day: number;
+  /** Published public events, mapped to listings on the server. */
+  live: Listing[];
+  liveFailed: boolean;
+}) {
   const params = useSearchParams();
   const filters = state(params);
-  const events = eventsFor(day);
+  // Featuring is curated by hand, so the rail keeps the labelled demos.
+  const demos = eventsFor(day);
+  const events = [...live, ...demos];
   const results = matches(events, filters, day);
   const limit = Math.max(8, Number(params.get("show")) || 8);
   const [initial, setInitial] = useState<Partial<Filters>>({});
@@ -153,7 +165,7 @@ export default function Discovery({ day }: { day: number }) {
               />
               {search}
             </div>
-            <Featured items={events.slice(0, 5)} back={params.toString()} />
+            <Featured items={demos.slice(0, 5)} back={params.toString()} />
             <section id="explore" ref={explore}>
               <div className="section-head">
                 <h2>Explore events</h2>
@@ -220,6 +232,12 @@ export default function Discovery({ day }: { day: number }) {
                   change={(sort) => apply({ sort })}
                 />
               </div>
+              {liveFailed && (
+                <p role="alert" className="mb-4 text-sm text-muted-foreground">
+                  Live events couldn’t load just now. Showing demo events.
+                  Refresh to try again.
+                </p>
+              )}
               <div className="results-line" role="status">
                 {active && (
                   <>

@@ -19,9 +19,12 @@ import "@/app/events/[slug]/event.css";
 export default function PublishedPage({
   event: e,
   local = false,
+  back = "",
 }: {
   event: PublishedEvent;
   local?: boolean;
+  /** Discovery filters to restore on the way back. */
+  back?: string;
 }) {
   const [share, setShare] = useState(false);
   return (
@@ -31,7 +34,13 @@ export default function PublishedPage({
           <div className="event-tools">
             <Link
               className="event-action"
-              href={local ? "/preview/dashboard/events/" + e.id : "/#explore"}
+              href={
+                local
+                  ? "/preview/dashboard/events/" + e.id
+                  : back
+                    ? "/?" + back + "#explore"
+                    : "/#explore"
+              }
             >
               <ArrowLeftIcon />
               {local ? "Back to management" : "Discover events"}

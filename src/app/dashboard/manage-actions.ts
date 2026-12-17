@@ -54,6 +54,7 @@ export async function publishEvent(id: string, revision: number) {
       };
     }
     revalidatePath("/dashboard");
+    revalidatePath("/");
     revalidatePath("/events/" + result.data);
     return { slug: String(result.data) };
   } catch {

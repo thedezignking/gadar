@@ -143,6 +143,32 @@ await as();
 assert.equal((await readPublic()).rows[0].page.visibility,"unlisted","Direct-link lookup supports unlisted pages without granting list access");
 assert.equal((await db.query("select event_page('unknown') as page")).rows[0].page,null);
 console.log("Publication, free-only rules, stale versions, staged edits, public projection and owner isolation passed.");
+
+await db.exec("reset role");
+await db.exec(await readFile(new URL("../migrations/20261217214723_live_discovery.sql",import.meta.url),"utf8"));
+const discover=async()=>(await db.query("select discover_events() as list")).rows[0].list;
+await as();
+assert.deepEqual(await discover(),[],"Unlisted events stay out of discovery");
+await as(b);
+await save({...complete,title:"Listed publicly",visibility:"public"},5);
+assert.deepEqual(await discover(),[],"Staged visibility changes do not list an event");
+await publish(6);
+await as();
+const listed=await discover();
+assert.equal(listed.length,1);
+assert.equal(listed[0].title,"Listed publicly");
+assert.equal(listed[0].slug,slug);
+assert.ok(listed[0].publishedAt);
+assert.ok(!JSON.stringify(listed).includes("PRIVATE_JOIN_TOKEN"));
+assert.ok(!JSON.stringify(listed).includes(b),"No private artwork path or account id");
+await as(a);
+assert.equal((await discover()).length,1,"Signed-in visitors see the same list");
+await db.exec(`reset role;update private.event_publications set payload=jsonb_set(payload,'{end}',to_jsonb(now()-interval '1 minute'))`);
+await as();
+assert.deepEqual(await discover(),[],"Ended events leave discovery");
+assert.equal((await readPublic()).rows[0].page.title,"Listed publicly","Ended events keep their direct page");
+await assert.rejects(db.query("select private.discover_events() from private.event_publications"),/permission denied/);
+console.log("Discovery lists only current public publications and excludes private fields.");
 await db.close();
 console.log(
   "Migration, owner isolation, private storage, draft, public and unlisted and atomic onboarding checks passed",

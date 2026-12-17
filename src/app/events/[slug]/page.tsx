@@ -74,16 +74,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 export default async function Page({ params, searchParams }: Props) {
   const slug = (await params).slug;
-  const live = await publishedEvent(slug);
-  if (live) return <PublishedPage event={live} />;
-  const item = lookup(slug);
-  if (!item) notFound();
   const { from } = await searchParams;
+  // Only known discovery parameters survive the round trip.
   const query = new URLSearchParams();
   if (typeof from === "string")
     for (const [k, v] of new URLSearchParams(from)) {
       if (Object.hasOwn(defaults, k) || k === "show") query.set(k, v);
     }
+  const live = await publishedEvent(slug);
+  if (live) return <PublishedPage event={live} back={query.toString()} />;
+  const item = lookup(slug);
+  if (!item) notFound();
   return (
     <EventPage
       key={item.id}

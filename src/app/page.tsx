@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import Discovery from "@/components/discovery/discovery";
-import { lagosDay } from "@/lib/events";
+import { lagosDay, type Listing } from "@/lib/events";
+import { discoverableEvents } from "@/lib/published-events";
 import { redirect } from "next/navigation";
 
 export default async function Page({
@@ -20,5 +21,13 @@ export default async function Page({
     );
   }
   await connection();
-  return <Discovery day={lagosDay()} />;
+  let live: Listing[] = [],
+    liveFailed = false;
+  try {
+    live = await discoverableEvents();
+  } catch {
+    // Discovery still works with demo listings if the live query fails.
+    liveFailed = true;
+  }
+  return <Discovery day={lagosDay()} live={live} liveFailed={liveFailed} />;
 }

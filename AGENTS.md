@@ -44,13 +44,14 @@ Use Sunroom throughout. Primary #C53B16, canvas #FAF9F6, ink #201D1B, apricot #F
 | Phase | Implemented | Remaining verification or scope |
 |---|---|---|
 | Foundations | Sunroom tokens, base components and /design-system | Final web font licensing |
-| Discovery | Homepage, search, filters, featured carousel, pagination and labelled demo listings | Connect actual published events in B7 |
+| Discovery | Homepage, search, filters, featured carousel, pagination and labelled demo listings | See B7 |
 | A | Dedicated event details, sharing, social cards, calendar downloads, related listings, mobile ticket preview and missing-event recovery | Public crawler verification after deployment |
 | B1/B2 | Schema, access policies, email/Google auth paths, verification, password recovery, session handling and protected routes | See hosted notes for live evidence. Google is disabled. Full recovery completion and additional hosted tests remain pending. |
 | B3 | Organizer onboarding, optional logo/bio, atomic identity/ownership save and completion guards | Hosted save/upload verification |
 | B4 | Overview, event lists, search/status filters, read-only settings, account menu, responsive navigation and draft deletion confirmation | Hosted reads, private images and actual deletion need checks |
 | B5 | Draft editor, artwork, formatted descriptions, schedules, location, tickets, fee preferences, visibility, autosave, version checks, readiness review and private preview | Hosted upload/save verification |
 | B6 | Management route, status and unapplied-edit display, owner actions, readiness review, free-only publishing, staged edits on published events, public snapshot page at `/events/event-<id>` and unlisted noindex | Hosted publish, staged-edit and public-page checks. Cancellation/postponement wait for notifications (C 4a). Paid publishing waits for E |
+| B7 | Homepage lists current public publications from discover_events() alongside labelled demos, with search, category, date, price, location, sorting, load more and filter-preserving back links. Featured rail stays curated demos | Apply 20261217214723_live_discovery.sql on hosted, then verify a published event appears signed out and unlisted/ended events do not |
 
 B5 description formatting uses toolbar-inserted text markers and a safe React renderer. It is not a WYSIWYG editor. Artwork offers full-image or square framing while preserving the original.
 
@@ -73,17 +74,17 @@ B5 description formatting uses toolbar-inserted text markers and a safe React re
 B6 is implemented and locally verified. Before treating connected creation and publishing as complete, verify B3–B6 against the hosted project and reconcile migration history.
 
 1. With a signed-in hosted account, verify owner isolation, organizer completion, artwork upload, draft saving/reopening, revision conflicts, free publishing, staged edits on a published event and the public page signed out.
-2. Connect B7 discovery, event details and share metadata to real records while preserving demo labels and filtered navigation.
+2. Apply the B7 discovery migration on hosted and verify live listings.
 3. Then implement C guest registration, capacity enforcement, QR delivery/recovery and notifications.
 4. Follow with D attendee operations/check-in, E Paystack and F production readiness and the real pilot.
 
-Anonymous visitors can no longer read events or ticket_types directly. Public pages read the private.event_publications snapshot through event_page(), which excludes editor JSON, online joining information, private artwork paths and account data. B7 discovery must use a similar public projection rather than restoring table reads.
+Anonymous visitors can no longer read events or ticket_types directly. Public pages read the private.event_publications snapshot through event_page(), which excludes editor JSON, online joining information, private artwork paths and account data. Discovery uses discover_events(), a projection of the same snapshot limited to public, current publications. Do not restore table reads.
 
 ## Hosted state and migrations
 
 Use hosted Supabase. The user explicitly requested no Docker for this project. Do not start a local Docker stack.
 
-The connected project and local origin are recorded in docs/HOSTED-CONNECTION.md. As of 17 December 2026, API probes indicate all four migrations through 20261217212725_event_management.sql are applied, most likely through the SQL editor without CLI history entries. Do not reapply them or assume db push is safe; repair the history first.
+The connected project and local origin are recorded in docs/HOSTED-CONNECTION.md. As of 17 December 2026, API probes indicate all four migrations through 20261217212725_event_management.sql are applied (20261217214723_live_discovery.sql is not yet), most likely through the SQL editor without CLI history entries. Do not reapply them or assume db push is safe; repair the history first.
 
 Inspect the target project before schema changes. Keep changes versioned in supabase/migrations. Enable row-level security and enforce ownership on private data. Never expose service-role credentials in browser code or derive authorization from editable user metadata.
 
@@ -97,7 +98,7 @@ Keep credentials in ignored environment files or provider settings. Do not print
 - npm run build creates the production build using Webpack. Development uses Turbopack.
 - npm run test:db uses PGlite, an ephemeral in-memory Postgres engine, for migrations, policies, onboarding, atomic draft saves, rollback and revision checks.
 
-Local tests passed through B6, including browser checks for draft recovery and artwork/ticket persistence. The database tests use stand-ins for Supabase auth and storage and do not verify hosted Auth, Storage or Data APIs. Keep local, hosted and user-reported evidence distinct.
+Local tests passed through B7, including browser checks for draft recovery and artwork/ticket persistence. The database tests use stand-ins for Supabase auth and storage and do not verify hosted Auth, Storage or Data APIs. Keep local, hosted and user-reported evidence distinct.
 
 ## Working conventions
 
