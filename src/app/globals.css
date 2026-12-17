@@ -1,0 +1,91 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+:root {
+  --background: #faf9f6;
+  --foreground: #201d1b;
+  --card: #ffffff;
+  --primary: #c53b16;
+  --pressed: #a92f10;
+  --muted-foreground: #655e59;
+  --muted: #f4f1ec;
+  --border: #e6e1dc;
+  --input: #897f77;
+  --apricot: #ffbd71;
+  --plum: #542746;
+  --success: #16704c;
+  --caution: #905300;
+  --destructive: #b42336;
+  --radius: 14px;
+}
+
+@theme inline {
+  --font-sans: "Avenir Next", system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--card);
+  --color-pressed: var(--pressed);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--foreground);
+  --color-apricot: var(--apricot);
+  --color-plum: var(--plum);
+  --color-success: var(--success);
+  --color-caution: var(--caution);
+  --color-destructive: var(--destructive);
+  --radius-control: var(--radius);
+  --radius-panel: 20px;
+  --text-display: clamp(2.125rem, 4vw, 3rem);
+  --text-display--line-height: 1.1;
+  --text-page: clamp(1.75rem, 3vw, 2rem);
+  --text-page--line-height: 1.2;
+  --text-section: clamp(1.25rem, 2vw, 1.375rem);
+  --text-section--line-height: 1.3;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  button:enabled,
+  [role="combobox"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+}
+:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
