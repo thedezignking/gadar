@@ -1,8 +1,5 @@
-import Account from "@/components/account";
-export default function Dashboard({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string }>;
-}) {
-  return <Account searchParams={searchParams} />;
+import { DashboardView } from "@/components/dashboard/views";
+export const metadata = { title: "Overview · Gadar" };
+export default function Page() {
+  return <DashboardView />;
 }

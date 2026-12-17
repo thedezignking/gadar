@@ -212,4 +212,33 @@ Prioritize offline scanning after V1. Reserved seating, marketing automation, sp
 
 Implemented the single-screen form at /onboarding, with full name, public organizer name, optional image and bio. Email is taken from authentication. The hosted save transaction and dashboard guards are wired. Local review uses an explicitly labelled tab preview until Supabase is configured.
 
-Verified local preview submission and persistence on refresh, plus in-memory database validation, repeat submissions, membership creation and anonymous access rejection. Hosted completion, upload and return routing remain pending. The next visual phase is B4, the organizer dashboard.
+Verified local preview submission and persistence on refresh, plus in-memory database validation, repeat submissions, membership creation and anonymous access rejection. Hosted completion, upload and return routing remain pending. B4 follows below.
+
+
+## B4 · Organizer workspace
+
+Built the responsive sidebar and mobile navigation, overview, Events list, account menu and a read-only Settings view. Upcoming and draft lists, event counts, search, status filtering, empty states and a draft deletion confirmation are implemented. Creation and management destinations explain their pending functionality until B5 and B6.
+
+The regular /dashboard routes load the authenticated organizer and their event records. /preview/dashboard provides an independent, labelled sample workspace with new-organizer and populated states. Sample changes remain in component state and reset on refresh. When available, the onboarding preview supplies the sample organizer identity.
+
+Build, TypeScript, lint, search, combined status filters, draft cancellation and mobile navigation were verified locally. Hosted record reads, private image access, sign-out and actual draft deletion remain pending integration checks. Profile editing, event editing and financial summaries are outside B4.
+
+
+## B5 · Event creation
+
+The single-page editor is available at /dashboard/events/new, with saved drafts at /dashboard/events/[id]/edit and a private preview route at /dashboard/events/[id]/preview. Local equivalents live under /preview/dashboard. Preview drafts and their artwork persist in IndexedDB and appear in the sample Events list.
+
+Implemented artwork drop/upload, replacement, full-image or square framing, formatted descriptions, WAT and UTC schedules, in-person/online details, free/paid/mixed ticket types, optional sales windows, event-level fee preferences and public/unlisted visibility. Description formatting uses a toolbar with visible text markers and a rendered preview. Image framing preserves the uploaded original.
+
+Autosave waits 900 ms after editing, displays failures with retry, guards unsaved navigation and checks revisions to detect changes in another tab. The hosted transaction saves event and ticket data together. Publishing remains unavailable until B6 and payment collection remains unavailable until E.
+
+Verified local creation, ticket configuration, artwork recovery after refresh, workspace reopening, private preview and readiness feedback, including a mobile-width check. The database tests cover atomic rollback, stale revisions and organizer isolation. Apply the editor migration after the first two migrations before testing hosted saves. Hosted upload and save checks are pending.
+
+
+## B6 · Event management and publishing
+
+/dashboard/events/[id] shows status, artwork, schedule, owner actions (edit, private preview, view page, copy link), a readiness review grouped by editor section, ticket types and visibility. The events list labels published events with unapplied edits and links to their page. Local equivalents run under /preview/dashboard with /preview/events/[id].
+
+Publishing is free-only: paid or mixed tickets block it in the interface, the server action and the database function until E. Migration 20261217212725_event_management.sql adds published_revision, a public artwork bucket and private.event_publications. publish_event revalidates the draft, ownership, future schedule, location, artwork and tickets, then stores a public snapshot. Edits to a published event are saved as staged changes and go live only when the owner applies them. event_page() serves the snapshot without editor JSON, online joining information or account data. Anonymous table reads of events and ticket_types are revoked. Unlisted pages are set to noindex. Share descriptions strip formatting markers.
+
+Verified locally: lint, typecheck, production build, PGlite tests for publication, free-only rules, stale versions, staged edits, public projection and owner isolation, and a browser check of the unapplied-edits label, view link, local publication page and applying changes. API probes indicate the migration is applied on the hosted project. Hosted publishing, staged edits and signed-out page views are pending. Cancellation and postponement wait for attendee notifications (C 4a). Earlier public artwork files are not yet cleaned up after republishing.

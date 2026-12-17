@@ -1,3 +1,5 @@
+import { publishedEvent, plainDescription } from "@/lib/published-events";
+import PublishedPage from "@/components/event/published-page";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
@@ -11,7 +13,31 @@ type Props = {
   searchParams: Promise<{ from?: string }>;
 };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const event = lookup((await params).slug);
+  const slug = (await params).slug;
+  const live = await publishedEvent(slug);
+  if (live) {
+    const origin = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+    const url = new URL("/events/" + live.slug, origin).href;
+    return {
+      title: live.title + " · Gadar",
+      description: plainDescription(live.description),
+      alternates: { canonical: url },
+      // Unlisted pages are reachable by link only and stay out of search.
+      ...(live.visibility === "unlisted" && {
+        robots: { index: false, follow: false },
+      }),
+      openGraph: {
+        title: live.title,
+        description: "Free event · " + live.venue,
+        siteName: "Gadar",
+        type: "website",
+        url,
+        images: [live.artwork],
+      },
+      twitter: { card: "summary_large_image", images: [live.artwork] },
+    };
+  }
+  const event = lookup(slug);
   if (!event) return { title: "Event not found · Gadar" };
   const h = await headers();
   const origin =
@@ -47,7 +73,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 export default async function Page({ params, searchParams }: Props) {
-  const item = lookup((await params).slug);
+  const slug = (await params).slug;
+  const live = await publishedEvent(slug);
+  if (live) return <PublishedPage event={live} />;
+  const item = lookup(slug);
   if (!item) notFound();
   const { from } = await searchParams;
   const query = new URLSearchParams();

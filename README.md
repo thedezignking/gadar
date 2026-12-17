@@ -22,3 +22,7 @@ See the [PRD](docs/PRD.md) and [build plan](docs/BUILD-PLAN.md) for the product 
 ## Organizer access
 
 [Hosted Supabase setup](docs/SUPABASE.md) covers environment variables, email templates, Google sign-in and staging checks. Run `npm run test:db` for in-memory access tests.
+
+The organizer workspace lives at /dashboard. Review the independent sample at /preview/dashboard and use “Show sample events” to compare the populated and first-event views.
+
+The event editor is available at /preview/dashboard/events/new for local review. Drafts and artwork persist in this browser and can be reopened from the preview Events page. Formatting supports bold, italic, lists and HTTP/HTTPS links through the toolbar and formatting preview.

@@ -1,8 +1,5 @@
-import Account from "@/components/account";
-export default function NewEvent({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string }>;
-}) {
-  return <Account creating searchParams={searchParams} />;
+import Editor from "@/components/editor/editor";
+export const metadata = { title: "Create event · Gadar" };
+export default function Page() {
+  return <Editor />;
 }

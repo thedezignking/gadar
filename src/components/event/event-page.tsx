@@ -31,10 +31,14 @@ import {
 import { details } from "@/lib/event-details";
 import type { Listing } from "@/lib/events";
 
-function Share({ item }: { item: Listing }) {
+export function Share({
+  item,
+}: {
+  item: { id: string; title: string; live?: boolean };
+}) {
   const [message, set] = useState("");
   const url = new URL("/events/" + item.id, window.location.origin).href;
-  const title = item.title + " · Gadar demo";
+  const title = item.title + (item.live ? " · Gadar" : " · Gadar demo");
   const text = encodeURIComponent(title + " " + url);
   const link = encodeURIComponent(url);
   const links = [

@@ -22,3 +22,10 @@ Apply 202612170001_onboarding.sql after the B1 migration. It exposes a security-
 While environment variables are absent, /onboarding offers a labelled preview with sample details stored in sessionStorage for that tab. Photo previews use temporary object URLs and are not persisted. Production saves require authentication and never trust preview storage.
 
 Chosen form limits are 160 characters per name, 500 characters for the optional bio and 2 MB for JPG, PNG or WebP artwork. Hosted checks remain pending for file upload, rollback on failure, retry, Google name prefill and return routing after completion.
+
+
+## B5 editor migration
+
+Apply 202612170002_event_editor.sql after the B1 and B3 migrations. It adds private editor JSON and a revision to each event and exposes save_event_draft as a security-invoker transaction. Only a draft owned by the current organizer can be saved. Version conflicts fail without changing the event or its ticket rows. Direct publication remains disallowed.
+
+The editor uses the private gadar-artwork bucket and a 2 MB upload limit. Images are scoped beneath the signed-in user ID. Test upload, replacing and removing images, interrupted saves and concurrent tabs against staging before relying on hosted drafts. Local preview data uses IndexedDB and never calls hosted save APIs.
