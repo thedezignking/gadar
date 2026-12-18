@@ -65,8 +65,7 @@
  * it gets the raised white card. The account below stays a quiet row.
  */
 .workspace-utils .mode-switch {
-  margin-top: 6px;
-  min-height: 52px;
+  margin-block: 6px;
   font-weight: 600;
   background: var(--card);
   border-radius: 16px;
@@ -85,16 +84,17 @@
   }
 }
 /* Account: who is signed in. Plain row; the menu holds settings and sign out. */
-.workspace-account {
-  margin-top: 6px;
-}
+/*
+ * Columns match the rows above: the 32 px avatar centres on the 22 px icons
+ * (16 + 11), the name starts with their labels and the caret lines up with ⇆.
+ */
 .workspace-account .account-trigger {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   width: 100%;
-  min-height: 56px;
-  padding: 8px 12px 8px 8px;
+  min-height: 52px;
+  padding: 8px 16px 8px 11px;
   border-radius: 16px;
   text-align: left;
   transition: background-color 140ms ease;
@@ -104,16 +104,18 @@
 }
 .account-trigger > svg {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
+  /* Tighter to the name so it fits; the caret stays on the ⇆ column. */
+  margin-left: -6px;
   color: var(--muted-foreground);
 }
 .account-avatar {
   flex: none;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   overflow: hidden;
   border-radius: 50%;
   background: var(--plum);

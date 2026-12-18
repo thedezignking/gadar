@@ -37,6 +37,9 @@ type Store = {
   notify: (title: string, text: string) => void;
 };
 const Context = createContext<Store | null>(null);
+// TEMPORARY (design review): the preview workspace opens with sample events.
+// Set to false to restore the empty new-organizer default.
+const PREVIEW_SAMPLES = true;
 export function useWorkspace() {
   const store = useContext(Context);
   if (!store) throw new Error("Workspace missing");
@@ -44,7 +47,8 @@ export function useWorkspace() {
 }
 
 function samples(): OrganizerEvent[] {
-  const start = Date.now();
+  // Whole hours keep server and browser renders identical.
+  const start = Math.floor(Date.now() / 3600000) * 3600000;
   const date = (days: number) =>
     new Date(start + days * 86400000).toISOString();
   return [
@@ -109,8 +113,10 @@ export default function Workspace({
     : "/dashboard";
   const [localEvents, setLocalEvents] = useState<OrganizerEvent[]>([]);
   const [sample, setIdentity] = useState(initial),
-    [events, setEvents] = useState(records),
-    [populated, setPopulated] = useState(false),
+    [events, setEvents] = useState(() =>
+      preview && PREVIEW_SAMPLES ? samples() : records,
+    ),
+    [populated, setPopulated] = useState(preview && PREVIEW_SAMPLES),
     [modal, setModal] = useState<{ title: string; text: string } | null>(null),
     [menu, showMenu] = useState(false);
   useEffect(() => {
@@ -232,9 +238,9 @@ export default function Workspace({
           href={basePath + (attending ? "/events" : "/tickets")}
         >
           {attending ? (
-            <CalendarBlankIcon size={21} />
+            <CalendarBlankIcon size={22} />
           ) : (
-            <TicketIcon size={21} />
+            <TicketIcon size={22} />
           )}
           {attending ? "My events" : "My tickets"}
           <ArrowsLeftRightIcon size={18} />
