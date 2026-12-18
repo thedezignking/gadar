@@ -190,17 +190,22 @@
   cursor: pointer;
 }
 .tier:has(:checked) {
-  background: var(--card);
-  border-color: var(--foreground);
-  box-shadow: inset 0 0 0 1px var(--foreground);
+  background: var(--selected);
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 0.5px var(--ring);
 }
 .tier:not(:has(input)) {
   padding: 0;
   border: none;
   cursor: auto;
 }
+.tier:has(:focus-visible) {
+  box-shadow:
+    inset 0 0 0 0.5px var(--ring),
+    0 0 0 3px var(--ring-halo);
+}
 .tier input {
-  accent-color: var(--foreground);
+  accent-color: var(--primary);
   width: 18px;
   height: 18px;
   flex-shrink: 0;

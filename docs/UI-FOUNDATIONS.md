@@ -231,3 +231,23 @@ only "do this".
 Browser evidence: homepage, event page, events list, account menu, management,
 editor and door check-in at desktop; dashboard drawer with account menu, event
 page and homepage at 375 px. Sign out itself was not clicked.
+
+### Sidebar emphasis and focus states · 18 December 2026
+
+The sidebar has no divider. The ⇆ My tickets / My events switch is the raised
+element: a white card with `--shadow-raised` (hairline, contact and soft ambient
+layers) and a 16 px radius, or a 24 px squircle where `corner-shape` is
+supported. Switching between attending and organizing is the most used utility,
+so it gets the emphasis. The account row below is quiet (no card, hover fill),
+and its menu holds settings and sign out.
+
+Focus and selection now share warm tokens instead of a 3 px ink outline:
+`--ring` (action colour), `--ring-halo` (18% tint) and `--selected` (5% tint).
+- Keyboard focus on buttons and links: 2 px ring, 2 px offset.
+- Text fields: the border turns to the ring with a 3 px halo. The filled search
+  pill turns white with a 1 px ring and halo.
+- Selected option cards (visibility, ticket tiers): 1.5 px inset ring and faint
+  tint. Keyboard focus adds the halo; the inner radio has no second ring.
+- Text tabs have 8 px internal room so their rounded focus ring is not clipped.
+The ring passes 3:1 against white and canvas (4.76 and 4.53). The dark footer
+keeps its apricot focus colour. Checked on desktop and in the 375 px drawer.

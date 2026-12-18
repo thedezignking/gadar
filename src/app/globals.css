@@ -8,10 +8,21 @@
   --card: #ffffff;
   --primary: #cc4418;
   --pressed: #af3712;
+  /* Raised white surface on canvas: hairline, contact and soft ambient layers. */
+  --shadow-raised:
+    0 0 0 1px rgb(32 29 27 / 0.04), 0 1px 2px rgb(32 29 27 / 0.05),
+    0 6px 16px -6px rgb(32 29 27 / 0.12);
+  --shadow-raised-hover:
+    0 0 0 1px rgb(32 29 27 / 0.05), 0 2px 4px rgb(32 29 27 / 0.06),
+    0 12px 24px -8px rgb(32 29 27 / 0.16);
   --muted-foreground: #655e59;
   --muted: #f4f1ec;
   --border: #e6e1dc;
   --input: #897f77;
+  /* Focus and selection: one warm ring instead of a heavy ink outline. */
+  --ring: var(--primary);
+  --ring-halo: color-mix(in srgb, var(--primary) 18%, transparent);
+  --selected: color-mix(in srgb, var(--primary) 5%, white);
   --apricot: #ffbd71;
   --plum: #542746;
   --success: #16704c;
@@ -39,7 +50,7 @@
   --color-accent-foreground: var(--foreground);
   --color-border: var(--border);
   --color-input: var(--input);
-  --color-ring: var(--foreground);
+  --color-ring: var(--ring);
   --color-apricot: var(--apricot);
   --color-plum: var(--plum);
   --color-success: var(--success);
@@ -77,8 +88,8 @@
   }
 }
 :focus-visible {
-  outline: 3px solid var(--foreground);
-  outline-offset: 3px;
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -159,4 +170,9 @@
   .empty-state:not(.empty-state-inset) .empty-state-title {
     font-size: 22px;
   }
+}
+
+/* Option cards show focus on the whole card, so the inner radio stays quiet. */
+:is(.visibility-option, .tier) input:focus-visible {
+  outline: none;
 }
