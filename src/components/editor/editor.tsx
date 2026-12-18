@@ -345,7 +345,7 @@ function EditorForm({
                   ? "Draft saved" + (preview ? " in this browser" : "")
                   : "New draft"}
         </span>
-        <Button variant="outline" onClick={() => void showPreview()}>
+        <Button variant="secondary" onClick={() => void showPreview()}>
           <EyeIcon />
           Preview
         </Button>
@@ -354,8 +354,8 @@ function EditorForm({
         <div className="editor-save-error" role="alert">
           {saveError}
           <Button
-            size="compact"
-            variant="outline"
+            size="sm"
+            variant="secondary"
             onClick={() => void persist()}
           >
             Retry save
@@ -744,7 +744,7 @@ function EditorForm({
           <div className="editor-bottom">
             <span role="status">{notice}</span>
             <Button
-              variant="outline"
+              variant="secondary"
               disabled={saving}
               onClick={async () => {
                 if (await persist())
@@ -848,7 +848,7 @@ function EditorForm({
               >
                 Go to event management
               </Button>
-              <Button variant="outline" onClick={() => setDialog(null)}>
+              <Button variant="secondary" onClick={() => setDialog(null)}>
                 Continue editing
               </Button>
             </>

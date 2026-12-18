@@ -179,7 +179,7 @@ export function SettingsView() {
                   </label>
                   {image && (
                     <Button
-                      size="compact"
+                      size="sm"
                       variant="ghost"
                       type="button"
                       disabled={reading}

@@ -14,6 +14,7 @@ import {
   TicketIcon,
 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { EventStatus } from "@/components/ui/status";
 import {
   Dialog,
   DialogContent,
@@ -141,17 +142,9 @@ export default function Management({ id }: { id: string }) {
           )}
         </div>
         <div>
-          <span className={"event-state state-" + record.status}>
-            {published
-              ? preview
-                ? "Published in preview"
-                : "Published"
-              : record.status === "draft"
-                ? "Draft"
-                : record.status === "cancelled"
-                  ? "Cancelled"
-                  : "Postponed"}
-          </span>
+          <EventStatus status={record.status}>
+            {published && preview ? "Published in preview" : undefined}
+          </EventStatus>
           <h1>{d.title || "Untitled event"}</h1>
           <p>
             {d.start
@@ -170,7 +163,7 @@ export default function Management({ id }: { id: string }) {
       </header>
       <div className="manage-actions">
         {["draft", "published"].includes(record.status) && (
-          <Link className="workspace-create" href={edit}>
+          <Link className="manage-outline" href={edit}>
             <PencilSimpleIcon />
             Edit event
           </Link>
@@ -223,7 +216,7 @@ export default function Management({ id }: { id: string }) {
               onFocus={(e) => e.target.select()}
             />
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(location.origin + page);
@@ -441,7 +434,7 @@ export default function Management({ id }: { id: string }) {
           )}
           <div className="flex flex-wrap justify-end gap-3">
             <Button
-              variant="outline"
+              variant="secondary"
               disabled={pending}
               onClick={() => setConfirm(false)}
             >

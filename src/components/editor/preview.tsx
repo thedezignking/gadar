@@ -37,7 +37,7 @@ export default function DraftPreview({
           </p>
         </div>
         <article>
-          <span className="text-sm font-semibold text-primary">
+          <span className="text-sm font-semibold text-plum">
             {d.category || "Category not set"}
           </span>
           <h2 className="mt-3 text-page">{d.title || "Untitled event"}</h2>

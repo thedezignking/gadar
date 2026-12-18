@@ -28,15 +28,22 @@
 .event-action svg {
   font-size: 20px;
 }
-.event-action:hover,
 .fact a {
   color: var(--primary);
 }
+.event-action:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Secondary pill, matching Button "secondary". */
 .event-tools button {
-  padding: 0 16px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  padding: 0 18px;
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  border-radius: 999px;
+}
+.event-tools button:hover {
+  text-decoration: none;
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
 }
 .event-columns {
   display: grid;
@@ -112,7 +119,7 @@
   gap: 10px;
   font-weight: 600;
   font-size: 14px;
-  color: var(--primary);
+  color: var(--plum);
 }
 .tags span:last-child {
   background: var(--muted);
@@ -143,7 +150,7 @@
   border: 1px solid var(--border);
   border-radius: 14px;
   font-size: 24px;
-  color: var(--primary);
+  color: var(--plum);
 }
 .fact strong {
   font-size: 17px;
@@ -183,8 +190,9 @@
   cursor: pointer;
 }
 .tier:has(:checked) {
-  background: #fff6ef;
-  border-color: var(--primary);
+  background: var(--card);
+  border-color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--foreground);
 }
 .tier:not(:has(input)) {
   padding: 0;
@@ -192,7 +200,7 @@
   cursor: auto;
 }
 .tier input {
-  accent-color: var(--primary);
+  accent-color: var(--foreground);
   width: 18px;
   height: 18px;
   flex-shrink: 0;

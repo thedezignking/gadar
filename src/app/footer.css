@@ -103,7 +103,7 @@
 }
 .ticket-wordmark {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.05em;
   margin: 0 -0.02em calc(var(--pad) * 0.45);
   color: var(--background);
@@ -115,8 +115,9 @@
 }
 .ticket-wordmark svg {
   flex: none;
-  width: 0.86em;
-  height: 0.86em;
+  width: calc(0.76em * 26 / 31);
+  height: 0.76em;
+  margin-right: 0.08em;
   color: var(--primary);
 }
 .ticket-stub {

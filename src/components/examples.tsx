@@ -45,7 +45,7 @@ function Panel({
   return (
     <section className="min-w-0 rounded-panel border bg-card p-5 sm:p-7">
       <h2 className="mb-5 flex items-center gap-3 text-section">
-        <Icon weight="duotone" size={26} className="text-primary" aria-hidden />
+        <Icon weight="duotone" size={26} className="text-plum" aria-hidden />
         {title}
       </h2>
       {children}
@@ -80,14 +80,14 @@ export function Examples() {
               {loading ? "Reserving…" : "Get tickets"}
             </Button>
             <Button
-              variant="outline"
+              variant="secondary"
               aria-pressed={saved}
               onClick={() => save(!saved)}
             >
               <HeartIcon
                 aria-hidden
                 weight={saved ? "fill" : "bold"}
-                className={saved ? "text-primary" : ""}
+                className={saved ? "text-foreground" : ""}
               />
               {saved ? "Saved" : "Save"}
             </Button>

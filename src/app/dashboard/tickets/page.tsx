@@ -12,7 +12,7 @@ export default function Tickets() {
         <h1>My tickets</h1>
       </div>
       <section className="workspace-tickets">
-        <TicketIcon size={42} weight="duotone" className="text-primary" />
+        <TicketIcon size={42} weight="duotone" className="text-plum" />
         <h2>Find your tickets</h2>
         {preview ? (
           <>

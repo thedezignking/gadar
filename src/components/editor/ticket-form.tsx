@@ -133,7 +133,7 @@ export default function TicketForm({
         </p>
       )}
       <div className="flex justify-end gap-3">
-        <Button type="button" variant="outline" onClick={cancel}>
+        <Button type="button" variant="secondary" onClick={cancel}>
           Cancel
         </Button>
         <Button type="submit">{ticket ? "Save ticket" : "Add ticket"}</Button>

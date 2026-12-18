@@ -154,8 +154,8 @@
   font-variant-numeric: tabular-nums;
 }
 .code-input:focus-within .code-slots span[data-active="true"] {
-  border-color: var(--primary);
-  outline: 2px solid var(--primary);
+  border-color: var(--foreground);
+  outline: 2px solid var(--foreground);
   outline-offset: 2px;
 }
 .auth-form .code-hint {

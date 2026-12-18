@@ -70,7 +70,7 @@ export default function Onboarding({
           Gadar
         </Link>
         <Link
-          className="text-sm text-muted-foreground hover:text-primary"
+          className="text-sm text-muted-foreground hover:text-foreground hover:underline"
           href="/"
         >
           Back to events
@@ -102,7 +102,7 @@ export default function Onboarding({
               account when Supabase is ready.
             </p>
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={() => {
                 setDone(false);
                 try {
@@ -118,7 +118,7 @@ export default function Onboarding({
             <UsersThreeIcon
               weight="duotone"
               size={40}
-              className="mb-4 text-primary"
+              className="mb-4 text-plum"
               aria-hidden
             />
             <h1 className="text-page">Let’s set up your organizer profile.</h1>
@@ -146,7 +146,7 @@ export default function Onboarding({
             >
               <input type="hidden" name="next" value={next} />
               <div className="flex items-center gap-4">
-                <div className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full border bg-card text-primary">
+                <div className="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-full border bg-card text-plum">
                   {photo ? (
                     <Image
                       unoptimized

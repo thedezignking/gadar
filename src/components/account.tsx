@@ -43,7 +43,7 @@ export default async function Dashboard({
           </p>
         )}
         <form action={signOut}>
-          <Button type="submit" variant="outline">
+          <Button type="submit" variant="secondary">
             Sign out
           </Button>
         </form>

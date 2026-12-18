@@ -23,7 +23,7 @@ export default async function Layout({
           </Link>
           <span>Event check-in</span>
           <form action={signOut}>
-            <Button variant="outline" type="submit">
+            <Button variant="secondary" type="submit">
               Sign out
             </Button>
           </form>

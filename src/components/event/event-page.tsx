@@ -62,7 +62,7 @@ export function Share({
       <div className="flex justify-between gap-2">
         {links.map(([name, Icon, href]) => (
           <a
-            className="grid justify-items-center gap-2 text-sm hover:text-primary"
+            className="grid justify-items-center gap-2 text-sm hover:text-foreground hover:underline"
             key={name}
             href={href}
             target="_blank"
@@ -96,7 +96,7 @@ export function Share({
       </Button>
       {typeof navigator.share === "function" && (
         <Button
-          variant="outline"
+          variant="secondary"
           onClick={async () => {
             try {
               await navigator.share({ title, url });
@@ -268,7 +268,11 @@ export default function EventPage({
               <section className="ticket-panel">
                 <h2>Tickets</h2>
                 {ticketList("desktop-ticket")}
-                <Button disabled={e.sold} onClick={() => show("tickets")}>
+                <Button
+                  size="lg"
+                  disabled={e.sold}
+                  onClick={() => show("tickets")}
+                >
                   <TicketIcon weight="bold" />
                   {e.sold ? "Sold out" : "Preview ticket"}
                 </Button>
@@ -331,7 +335,7 @@ export default function EventPage({
               {e.cost}
             </strong>
           </div>
-          <Button disabled={e.sold} onClick={() => show("tickets")}>
+          <Button size="lg" disabled={e.sold} onClick={() => show("tickets")}>
             {e.sold ? "Sold out" : "View tickets"}
           </Button>
         </div>

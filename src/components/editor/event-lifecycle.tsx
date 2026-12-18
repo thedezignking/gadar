@@ -33,11 +33,11 @@ export default function EventLifecycle({
       </p>
       <div className="flex flex-wrap gap-3 mt-4">
         {status === "published" && (
-          <Button variant="outline" onClick={() => open("postponed")}>
+          <Button variant="secondary" onClick={() => open("postponed")}>
             Postpone event
           </Button>
         )}
-        <Button variant="outline" onClick={() => open("cancelled")}>
+        <Button variant="secondary" onClick={() => open("cancelled")}>
           Cancel event
         </Button>
       </div>
@@ -74,7 +74,7 @@ export default function EventLifecycle({
           {error && <p role="alert">{error}</p>}
           <div className="flex gap-3">
             <Button
-              variant="outline"
+              variant="secondary"
               disabled={pending}
               onClick={() => setAction(null)}
             >

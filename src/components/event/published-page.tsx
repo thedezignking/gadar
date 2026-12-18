@@ -176,7 +176,7 @@ export default function PublishedPage({
                   </p>
                 ) : availability?.some((a) => a.onSale && a.remaining > 0) ? (
                   <Link
-                    className={buttonVariants() + " w-full"}
+                    className={buttonVariants({ size: "lg" }) + " w-full"}
                     href={"/events/" + e.slug + "/register"}
                   >
                     <TicketIcon />

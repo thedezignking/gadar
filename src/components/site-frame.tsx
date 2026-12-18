@@ -54,7 +54,7 @@ export default function SiteFrame({
       </Link>
       <div className="nav-pair">
         <Button
-          variant="outline"
+          variant="secondary"
           className="nav-button nav-login"
           onClick={() => {
             setPanel(null);

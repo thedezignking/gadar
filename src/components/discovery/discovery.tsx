@@ -265,7 +265,7 @@ export default function Discovery({
                   <MagnifyingGlassIcon size={44} weight="duotone" />
                   <h3>No matching events</h3>
                   <p>Try a different city, date or search term.</p>
-                  <Button variant="outline" onClick={() => apply(defaults)}>
+                  <Button variant="secondary" onClick={() => apply(defaults)}>
                     Show all events
                   </Button>
                 </div>
@@ -273,7 +273,7 @@ export default function Discovery({
               {results.length > limit && (
                 <Button
                   className="mx-auto mt-10 flex"
-                  variant="outline"
+                  variant="secondary"
                   onClick={() => {
                     const url = new URLSearchParams(params);
                     url.set("show", String(limit + 8));

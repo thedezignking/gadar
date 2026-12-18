@@ -5,22 +5,29 @@ import { CircleNotchIcon } from "@phosphor-icons/react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+/**
+ * Sunroom buttons. One shape (pill), three sizes, and colour by role:
+ * default is the one orange action on a screen, secondary is a soft ink tint
+ * with no border, ghost is for row and toolbar actions, destructive only
+ * confirms a destructive step. Selected states use ink, never orange.
+ */
 export const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-[9px] text-sm font-semibold leading-5 transition-colors disabled:opacity-50 [&_svg]:size-[18px]",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors disabled:opacity-50 [&_svg]:size-[18px]",
   {
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:enabled:bg-pressed",
-        secondary: "bg-secondary hover:enabled:bg-border",
-        outline: "bg-card border border-input hover:enabled:bg-muted",
-        ghost: "hover:enabled:bg-muted",
+        secondary:
+          "bg-foreground/[0.06] text-foreground hover:enabled:bg-foreground/[0.1]",
+        ghost: "text-foreground hover:enabled:bg-foreground/[0.06]",
         destructive: "bg-destructive text-white hover:enabled:brightness-90",
         link: "text-primary underline underline-offset-4 hover:enabled:text-pressed",
       },
       size: {
-        default: "min-h-11 px-4 py-2.5 md:min-h-10 md:py-2",
-        icon: "size-11 rounded-full",
-        compact: "min-h-11 md:min-h-9 px-3 text-sm",
+        default: "min-h-11 px-5 text-[15px] leading-5",
+        sm: "min-h-11 px-4 text-sm leading-5 md:min-h-9",
+        lg: "min-h-13 px-7 text-[17px] leading-6",
+        icon: "size-11",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

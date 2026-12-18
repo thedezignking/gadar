@@ -40,7 +40,7 @@ export default async function Page({ params, searchParams }: Props) {
               Back to event
             </Link>
           </div>
-          <p className="text-sm font-semibold text-primary">
+          <p className="text-sm font-semibold text-plum">
             {new Date(event.start).toLocaleString("en-GB", {
               timeZone: event.timezone,
               dateStyle: "full",

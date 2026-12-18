@@ -14,15 +14,15 @@ Give event artwork room to express the host’s personality. Use warm white spac
 | Surface | #FFFFFF | Forms, ticket and list surfaces |
 | Ink | #201D1B | Titles, body, amounts |
 | Secondary | #655E59 | Dates, locations and hints |
-| Action | #CC4418 | Primary button, underlined link, selected control |
+| Action | #CC4418 | The one primary button per screen, underlined links and the logo mark. Never selection, hover or decoration |
 | Action pressed | #AF3712 | Hover and press |
 | Apricot | #FFBD71 | Artwork backgrounds and warm highlights |
-| Plum | #542746 | Artwork details on apricot |
+| Plum | #542746 | Artwork details on apricot, decorative icons and category labels |
 | Divider | #E6E1DC | Decorative separation only |
 | Control edge | #897F77 | Input outlines on light surfaces |
 | Success | #16704C | Verified payment or confirmed entry |
 | Caution | #905300 | Pending, offline or already used |
-| Error | #B42336 | Failed payment or invalid ticket |
+| Error | #B42336 | Failed payment, invalid ticket, destructive confirmation. Not lifecycle states such as Cancelled |
 
 Use white text on action fills. Calculated contrast is 4.76 to 1; action text on canvas is 4.53 to 1. Do not place action-coloured text on the muted surface (#F4F1EC, 4.23 to 1). Secondary text on canvas is 6.05 to 1. Pair all states with words and a distinct icon. Keep text outside unpredictable event artwork.
 
@@ -37,7 +37,7 @@ Use **Avenir Next** for headings and body with system sans-serif fallback. The o
 | Section title | 22 / 28 | 20 / 26 | 700 |
 | Card title | 18 / 24 | 18 / 24 | 700 |
 | Body and inputs | 16 / 24 | 16 / 24 | 400 |
-| Buttons | 16 / 20 | 16 / 20 | 600 |
+| Buttons | 15 / 20 (lg 17 / 24, sm 14 / 20) | 15 / 20 | 600 |
 | Supporting text | 14 / 20 | 14 / 20 | 400 |
 
 Values in pixels. Use sentence case and tabular numbers for sales and attendance. Write dates as “Sat, 20 Feb · 3:00 PM WAT” and prices as “₦5,000”. Label free entry “Free”.
@@ -47,8 +47,8 @@ Values in pixels. Use sentence case and tabular numbers for sales and attendance
 - Space scale in pixels is 4, 8, 12, 16, 24, 32, 48, 64. Keep related labels 8 apart, controls 16 apart and sections 32–48 apart.
 - Use 16 px phone gutters, 24 px tablet and 32 px desktop. Center content at 1200 px maximum. Keep checkout forms within 480 px.
 - Discovery moves from one to two to three columns as space permits. Keep at least 280 px per card when using multiple columns. Allow event names to wrap. Use square previews and preserve the full supplied poster on the event page.
-- Use 14 px corners for controls and artwork and 20 px for large panels. Reserve pills for filters and short statuses. Use dividers before shadows.
-- Give buttons and inputs 48 px height minimum. Aim for 44 px touch areas on icon controls. Use a visible 3 px ink focus outline with a 3 px gap. Respect reduced motion.
+- Buttons, chips, search fields, segmented controls and icon buttons are pills. Form fields keep 14 px corners; artwork and cards 14–20 px. Use dividers before shadows.
+- Give buttons 44 px touch height minimum (52 px for the main ticket action) and inputs 48 px. Aim for 44 px touch areas on icon controls. Use a visible 3 px ink focus outline with a 3 px gap. Respect reduced motion.
 
 ## Iconography
 
@@ -63,7 +63,7 @@ Use [Phosphor](https://phosphoricons.com/) throughout Gadar, including icons ins
 | Feature illustrations | Duotone | 32–48 px |
 | Empty states | Duotone | 48–64 px |
 
-Inherit text colour for controls. Use Sunroom burnt orange for decorative duotone accents. Give icon-only buttons accessible names and hide decorative icons from screen readers. Keep visible text alongside check-in results.
+Inherit text colour for controls. Use plum for decorative duotone accents; burnt orange is reserved for actions. Give icon-only buttons accessible names and hide decorative icons from screen readers. Keep visible text alongside check-in results.
 
 ## Component rules
 
@@ -199,3 +199,35 @@ search. The mobile menu stacks them at full width.
 
 Browser evidence: footer at 1440, 1200, 1024, 768 and 375 px; header on the
 homepage and an event page at desktop, mobile menu at 375 px.
+
+### Buttons and colour roles · 18 December 2026
+
+Superseded the 14 px control radius and outline secondaries above after
+measuring Partiful, Luma, Eventbrite, DICE, Shotgun and Tix Africa. Leaders use
+one shape everywhere, tinted (not outlined) secondaries and an accent that means
+only "do this".
+
+- `Button` (`src/components/ui/button.tsx`) is a pill. Variants: `default`
+  (orange, one per screen), `secondary` (6% ink tint, no border), `ghost`,
+  `destructive` (confirm dialogs only) and `link`. Sizes: `sm` 36 px on desktop
+  (44 px touch), `default` 44 px, `lg` 52 px for the ticket/register action,
+  `icon` 44 px circle. `outline` and `compact` were removed.
+- Selected states use ink: category tabs, workspace tabs, the current sidebar
+  page (ink text on a 7% tint), editor segments, chosen ticket tier and
+  visibility option, the active code slot.
+- Hover never turns text orange; it underlines or adds a tint.
+- Decorative icons (event facts, empty states, onboarding, preview) and
+  category labels are plum.
+- Status badges come from `Status`/`EventStatus` (`src/components/ui/status.tsx`):
+  Published green, Postponed and Unapplied edits amber, Draft, Cancelled and
+  Ended neutral with distinct icons. Red is for errors only.
+- Sign out moved out of the sidebar navigation into an account menu under the
+  organizer's name, with Organizer settings. The My tickets switch is a plain
+  row so only the current page is filled.
+- Management keeps Publish as the only orange action (Edit event and Private
+  preview are secondary; readiness links are ink). The door keeps Scan QR as
+  primary; Check QR and Search are secondary.
+
+Browser evidence: homepage, event page, events list, account menu, management,
+editor and door check-in at desktop; dashboard drawer with account menu, event
+page and homepage at 375 px. Sign out itself was not clicked.

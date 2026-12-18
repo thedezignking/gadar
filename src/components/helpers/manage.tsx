@@ -84,7 +84,7 @@ export default function ManageHelpers({
             onChange={(e) => setEmail(e.target.value)}
             className="flex-1"
           />
-          <Button type="submit" loading={pending}>
+          <Button type="submit" variant="secondary" loading={pending}>
             Invite helper
           </Button>
         </form>
@@ -123,7 +123,7 @@ export default function ManageHelpers({
           </div>
           {h.status !== "revoked" && (
             <Button
-              variant="outline"
+              variant="secondary"
               disabled={pending}
               onClick={() => setRevoke(h)}
             >
@@ -150,7 +150,7 @@ export default function ManageHelpers({
           </DialogDescription>
           <div className="flex gap-3">
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={() => setRevoke(null)}
               disabled={pending}
             >

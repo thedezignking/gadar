@@ -180,7 +180,7 @@ export default function Door({
           aria-label="QR camera preview"
         />
         {camera ? (
-          <Button variant="outline" onClick={stop}>
+          <Button variant="secondary" onClick={stop}>
             Stop camera
           </Button>
         ) : (
@@ -213,6 +213,7 @@ export default function Door({
           />
           <Button
             type="submit"
+            variant="secondary"
             disabled={pending || !!attempt || status !== "published"}
           >
             Check QR

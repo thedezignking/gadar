@@ -49,7 +49,7 @@ export default function AttendeeList({
     <section className="manage-panel space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2>{door ? "Manual lookup" : "Attendees"}</h2>
-        <Button variant="outline" onClick={() => setReload(reload + 1)}>
+        <Button variant="secondary" onClick={() => setReload(reload + 1)}>
           Refresh
         </Button>
       </div>
@@ -98,7 +98,9 @@ export default function AttendeeList({
           maxLength={120}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <Button type="submit">Search</Button>
+        <Button type="submit" variant="secondary">
+          Search
+        </Button>
       </form>
       {error ? (
         <p role="alert">{error}</p>
@@ -108,9 +110,7 @@ export default function AttendeeList({
         search ? (
           <EmptyState
             inset
-            art={
-              <MagnifyingGlassIcon size={48} weight="duotone" aria-hidden />
-            }
+            art={<MagnifyingGlassIcon size={48} weight="duotone" aria-hidden />}
             title="No matching attendees"
           >
             Try another name, email or ticket reference.
@@ -168,7 +168,7 @@ export default function AttendeeList({
                     {door && (
                       <td className="p-2">
                         <Button
-                          variant="outline"
+                          variant="secondary"
                           disabled={
                             data.status !== "published" ||
                             r.status !== "confirmed"
@@ -186,7 +186,7 @@ export default function AttendeeList({
           </div>
           {data.rows.length < data.matched && (
             <Button
-              variant="outline"
+              variant="secondary"
               loading={more}
               onClick={async () => {
                 setMore(true);

@@ -28,6 +28,7 @@ import {
 } from "@phosphor-icons/react";
 import { useWorkspace, Logo } from "./workspace";
 import { Button } from "@/components/ui/button";
+import { EventStatus, UnappliedEdits } from "@/components/ui/status";
 import { Input } from "@/components/ui/input";
 import { EmptyState, EventIllustration } from "@/components/ui/empty-state";
 import {
@@ -208,12 +209,8 @@ export function EventRows({ events }: { events: OrganizerEvent[] }) {
               {e.location && <small>{e.location}</small>}
             </div>
             <div className="row-status">
-              <span className={"event-state state-" + e.status}>
-                {e.status.charAt(0).toUpperCase() + e.status.slice(1)}
-              </span>
-              {e.changes && (
-                <span className="event-state">Unapplied edits</span>
-              )}
+              <EventStatus status={e.status} />
+              {e.changes && <UnappliedEdits />}
             </div>
             <div className="row-actions">
               {e.status === "published" && e.slug && (
@@ -278,7 +275,7 @@ export function EventRows({ events }: { events: OrganizerEvent[] }) {
           )}
           <div className="flex justify-end gap-3">
             <Button
-              variant="outline"
+              variant="secondary"
               disabled={pending}
               onClick={() => setDelete(null)}
             >

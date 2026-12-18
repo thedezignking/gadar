@@ -177,7 +177,7 @@ export default function RegisterForm({
           {state.error}
         </p>
       )}
-      <Button type="submit" className="w-full" loading={pending}>
+      <Button type="submit" size="lg" className="w-full" loading={pending}>
         Confirm free registration
       </Button>
       <p className="text-center text-sm text-muted-foreground">

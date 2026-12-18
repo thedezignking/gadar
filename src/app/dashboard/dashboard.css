@@ -1,5 +1,5 @@
 .workspace {
-  --sidebar: clamp(224px, 18vw, 270px);
+  --sidebar: clamp(240px, 18vw, 270px);
   min-height: 100svh;
   background: var(--card);
 }
@@ -49,40 +49,133 @@
   padding: 10px 16px;
   font-size: 16px;
   font-weight: 500;
-  border-radius: 10px;
+  border-radius: 999px;
   transition: background-color 140ms ease;
 }
+/* Current page: ink on a soft fill. Orange is reserved for actions. */
 :is(.workspace-sidebar, .workspace-drawer) nav a[aria-current] {
   font-weight: 600;
-}
-:is(.workspace-sidebar, .workspace-drawer) nav a[aria-current] svg {
-  color: var(--primary);
-}
-:is(.workspace-sidebar, .workspace-drawer) nav a[aria-current]::after {
-  content: "";
-  position: absolute;
-  right: -16px;
-  top: 5px;
-  bottom: 5px;
-  width: 4px;
-  border-radius: 6px;
-  background: var(--primary);
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
 }
 .workspace-utils {
   margin-top: auto;
 }
-.workspace-utils .mode-switch {
-  margin-top: 16px;
-  min-height: 54px;
-  background: var(--card);
-  font-weight: 700;
-  box-shadow:
-    0 1px 3px #201d1b0d,
-    0 4px 16px #201d1b0a;
-  gap: 12px;
+/* Account: identity plus account actions, set apart from navigation. */
+.workspace-account {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
 }
-.mode-switch svg:first-child {
-  color: var(--primary);
+.account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 10px 8px 8px;
+  border-radius: 999px;
+  text-align: left;
+  transition: background-color 140ms ease;
+}
+.account-trigger[data-popup-open] {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+.account-trigger > svg {
+  flex: none;
+  color: var(--muted-foreground);
+}
+.account-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--plum);
+  color: #ffdaae;
+  font-weight: 700;
+}
+.account-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.account-name {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  line-height: 1.25;
+}
+.account-name strong,
+.account-name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-name strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.account-name small {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.account-positioner {
+  z-index: 70;
+  outline: none;
+}
+.account-menu {
+  min-width: 232px;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow:
+    0 2px 6px #201d1b14,
+    0 16px 40px #201d1b1f;
+  transform-origin: var(--transform-origin);
+  outline: none;
+}
+.account-menu [role="menuitem"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+}
+.account-menu [role="menuitem"][data-highlighted] {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+.account-menu [role="menuitem"]:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: -3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .account-menu {
+    transition:
+      opacity 140ms ease,
+      scale 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .account-menu[data-starting-style],
+  .account-menu[data-ending-style] {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .account-trigger:hover {
+    background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  }
+}
+/* Switching to the guest view is a plain row: only the current page is filled. */
+.workspace-utils .mode-switch {
+  font-weight: 500;
 }
 .mode-switch svg:last-child {
   margin-left: auto;
@@ -136,19 +229,25 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 9px 16px;
-  font-size: 14px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
   font-weight: 600;
-  border-radius: 9px;
+  border-radius: 999px;
   line-height: 20px;
+  white-space: nowrap;
   background: var(--primary);
   color: var(--card);
   cursor: pointer;
   transition:
     background-color 150ms ease,
     transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* Choosing a logo is secondary; Create event stays the orange action. */
+.logo-picker {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  color: var(--foreground);
 }
 .workspace-tickets,
 .workspace-counts {
@@ -225,7 +324,7 @@
   outline-offset: -3px;
 }
 .workspace-tabs button[aria-pressed="true"] {
-  color: var(--primary);
+  color: var(--foreground);
   font-weight: 600;
 }
 .workspace-tabs button[aria-pressed="true"]::after {
@@ -244,10 +343,10 @@
   width: min(100%, 240px);
 }
 .event-search input {
-  height: 40px;
-  background: var(--background);
+  height: 44px;
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
   border: 0;
-  border-radius: 10px;
+  border-radius: 999px;
 }
 .event-result {
   font-size: 14px;
@@ -304,27 +403,6 @@
   flex-wrap: wrap;
   gap: 4px;
 }
-.event-state {
-  display: inline-flex;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 24px;
-  background: var(--muted);
-  color: var(--muted-foreground);
-}
-.state-published {
-  background: #e9f3ed;
-  color: var(--success);
-}
-.state-postponed {
-  background: #fff0dd;
-  color: var(--caution);
-}
-.state-cancelled {
-  background: #fcecee;
-  color: var(--destructive);
-}
 .row-actions {
   display: flex;
   align-items: center;
@@ -341,8 +419,8 @@
   min-height: 44px;
   font-size: 14px;
   font-weight: 600;
-  padding: 0 8px;
-  border-radius: 9px;
+  padding: 0 14px;
+  border-radius: 999px;
 }
 .row-actions > a,
 .delete-draft {
@@ -429,10 +507,10 @@
   outline-offset: 2px;
 }
 @media (hover: hover) and (pointer: fine) {
-  :is(.workspace-sidebar, .workspace-drawer) nav a:hover,
+  :is(.workspace-sidebar, .workspace-drawer) nav a:not([aria-current]):hover,
   .workspace-utils :is(a, button):hover,
   .row-actions > :hover {
-    background: var(--muted);
+    background: color-mix(in srgb, var(--foreground) 6%, transparent);
   }
   .workspace-tabs button:not([aria-pressed="true"]):hover {
     color: var(--foreground);
@@ -441,7 +519,7 @@
     background: var(--pressed);
   }
   .logo-picker:hover {
-    background: var(--border);
+    background: color-mix(in srgb, var(--foreground) 10%, transparent);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

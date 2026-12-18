@@ -1,7 +1,7 @@
 "use client";
 import { localRead, localChanged } from "@/lib/editor/local";
 import { instant } from "@/lib/editor/model";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -14,7 +14,9 @@ import {
   SignOutIcon,
   ArrowRightIcon,
   HouseSimpleIcon,
+  CaretUpDownIcon,
 } from "@phosphor-icons/react";
+import { Menu } from "@base-ui/react/menu";
 import {
   Dialog,
   DialogContent,
@@ -224,14 +226,6 @@ export default function Workspace({
           <CompassIcon size={22} />
           Discover events
         </Link>
-        {!preview && (
-          <form action={signOut}>
-            <button type="submit">
-              <SignOutIcon size={22} />
-              Sign out
-            </button>
-          </form>
-        )}
         <Link
           className="mode-switch"
           onClick={close}
@@ -245,6 +239,12 @@ export default function Workspace({
           {attending ? "My events" : "My tickets"}
           <ArrowsLeftRightIcon size={18} />
         </Link>
+        <Account
+          identity={identity}
+          preview={preview}
+          settings={basePath + "/settings"}
+          onNavigate={close}
+        />
       </div>
     </>
   );
@@ -330,6 +330,65 @@ export default function Workspace({
     </Context.Provider>
   );
 }
+/**
+ * Who is signed in, with account actions. Sign out lives here rather than in
+ * the navigation, because it ends the session instead of going somewhere.
+ */
+function Account({
+  identity,
+  preview,
+  settings,
+  onNavigate,
+}: {
+  identity: OrganizerIdentity;
+  preview: boolean;
+  settings: string;
+  onNavigate: () => void;
+}) {
+  const form = useRef<HTMLFormElement>(null);
+  const name = identity.name || identity.fullName || "Organizer";
+  return (
+    <div className="workspace-account">
+      <Menu.Root>
+        <Menu.Trigger className="account-trigger">
+          <span className="account-avatar" aria-hidden>
+            {identity.logo ? <Logo src={identity.logo} /> : name.charAt(0)}
+          </span>
+          <span className="account-name">
+            <strong>{name}</strong>
+            <small>{preview ? "Sample workspace" : identity.email}</small>
+          </span>
+          <CaretUpDownIcon size={18} aria-hidden />
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner
+            className="account-positioner"
+            side="top"
+            align="start"
+            sideOffset={8}
+          >
+            <Menu.Popup className="account-menu">
+              <Menu.LinkItem
+                render={<Link href={settings} onClick={onNavigate} />}
+              >
+                <GearSixIcon size={20} aria-hidden />
+                Organizer settings
+              </Menu.LinkItem>
+              {!preview && (
+                <Menu.Item onClick={() => form.current?.requestSubmit()}>
+                  <SignOutIcon size={20} aria-hidden />
+                  Sign out
+                </Menu.Item>
+              )}
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+      {!preview && <form ref={form} action={signOut} hidden />}
+    </div>
+  );
+}
+
 export function Logo({ src }: { src: string }) {
   const [broken, setBroken] = useState(false);
   // Images are private, short-lived storage URLs and should not enter an optimization cache.

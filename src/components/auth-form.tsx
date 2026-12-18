@@ -186,7 +186,7 @@ export function AuthForm({
               type="submit"
               form="google-auth"
               formNoValidate
-              variant="outline"
+              variant="secondary"
               disabled={busy || !google}
             >
               <GoogleLogoIcon weight="bold" aria-hidden />

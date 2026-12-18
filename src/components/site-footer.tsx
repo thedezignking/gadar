@@ -6,7 +6,7 @@ import { CaretDownIcon } from "@phosphor-icons/react";
 /** Gadar mark: an arched doorway with the sun rising through its threshold. */
 function DoorMark() {
   return (
-    <svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
+    <svg viewBox="7 6 26 31" aria-hidden="true" fill="currentColor">
       <path
         fillRule="evenodd"
         d="M7 37V19a13 13 0 0 1 26 0v18Zm5 0a8 8 0 0 1 16 0Z"
