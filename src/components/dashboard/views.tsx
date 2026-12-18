@@ -23,9 +23,7 @@ import {
   PlusIcon,
   MagnifyingGlassIcon,
   TrashIcon,
-  TicketIcon,
   ArrowUpRightIcon,
-  UsersThreeIcon,
 } from "@phosphor-icons/react";
 import { useWorkspace, Logo } from "./workspace";
 import { Button } from "@/components/ui/button";
@@ -53,18 +51,17 @@ function Create() {
 }
 function Heading({
   title,
-  description,
+  create = true,
 }: {
   title: string;
-  description: string;
+  create?: boolean;
 }) {
   return (
     <div className="workspace-heading">
       <div>
         <h1>{title}</h1>
-        <p>{description}</p>
       </div>
-      <Create />
+      {create && <Create />}
     </div>
   );
 }
@@ -95,20 +92,18 @@ function Empty({ filtered = false }: { filtered?: boolean }) {
           </g>
         </svg>
       )}
-      <h2>
-        {filtered ? "No matching events" : "Your first event starts here."}
-      </h2>
+      <h2>{filtered ? "No matching events" : "Create your first event"}</h2>
       <p>
         {filtered
           ? "Try another search or status."
-          : "Add the details, choose your tickets and bring your people together."}
+          : "Add event details and tickets to get started."}
       </p>
       {!filtered && <Create />}
     </div>
   );
 }
 export function DashboardView() {
-  const { identity, events } = useWorkspace();
+  const { events } = useWorkspace();
   const counts = eventCounts(events);
   const drafts = events.filter((e) => e.status === "draft"),
     upcoming = events
@@ -123,14 +118,7 @@ export function DashboardView() {
   const shown = view === "Drafts" ? drafts : upcoming;
   return (
     <>
-      <Heading
-        title="Overview"
-        description={
-          identity.fullName
-            ? "Welcome back, " + identity.fullName.split(" ")[0] + "."
-            : "A little planning. A great gathering."
-        }
-      />
+      <Heading title="Overview" create={!!events.length} />
       <LogoutError />
       {!events.length ? (
         <Empty />
@@ -138,9 +126,9 @@ export function DashboardView() {
         <>
           <div className="workspace-counts">
             {[
-              ["Upcoming events", counts.upcoming],
+              ["Upcoming", counts.upcoming],
               ["Drafts", counts.drafts],
-              ["Past events", counts.past],
+              ["Past", counts.past],
             ].map(([title, value]) => (
               <div key={title}>
                 <span>{title}</span>
@@ -162,7 +150,7 @@ export function DashboardView() {
                 ))}
               </div>
               <Link href="/dashboard/events">
-                View all events <ArrowRightIcon />
+                View all <ArrowRightIcon />
               </Link>
             </div>
             {shown.length ? (
@@ -172,24 +160,9 @@ export function DashboardView() {
                 {view === "Drafts"
                   ? "You have no unfinished drafts."
                   : "No upcoming events yet."}{" "}
-                <Link
-                  className="text-primary underline"
-                  href="/dashboard/events"
-                >
-                  See all events
-                </Link>
               </p>
             )}
           </section>
-          <div className="workspace-note">
-            <UsersThreeIcon weight="duotone" size={30} />
-            <div>
-              <h2>A place for your people.</h2>
-              <p>
-                Share a published event’s link to help your community find it.
-              </p>
-            </div>
-          </div>
         </>
       )}
     </>
@@ -217,7 +190,7 @@ export function EventRows({ events }: { events: OrganizerEvent[] }) {
 
     notify(
       e.status === "draft" ? "Continue editing" : "Manage event",
-      "Event editing and management tools are coming soon. Your event record is available here.",
+      "This sample is read-only. Create an event to try the editor.",
     );
   }
   return (
@@ -237,10 +210,14 @@ export function EventRows({ events }: { events: OrganizerEvent[] }) {
               <p>{eventDate(e.starts_at)}</p>
               {e.location && <small>{e.location}</small>}
             </div>
-            <span className={"event-state state-" + e.status}>
-              {e.status.charAt(0).toUpperCase() + e.status.slice(1)}
-            </span>
-            {e.changes && <span className="event-state">Unapplied edits</span>}
+            <div className="row-status">
+              <span className={"event-state state-" + e.status}>
+                {e.status.charAt(0).toUpperCase() + e.status.slice(1)}
+              </span>
+              {e.changes && (
+                <span className="event-state">Unapplied edits</span>
+              )}
+            </div>
             <div className="row-actions">
               {e.status === "published" && e.slug && (
                 <Link
@@ -359,44 +336,49 @@ export function EventsView() {
   );
   return (
     <>
-      <Heading
-        title="Your events"
-        description="From the first idea to the final guest."
-      />
+      <Heading title="Events" create={!!events.length} />
       {!events.length ? (
         <Empty />
       ) : (
         <section className="event-section">
           <div className="event-filters">
-            <div className="relative">
+            <div
+              className="workspace-tabs"
+              role="group"
+              aria-label="Event status"
+            >
+              {eventStatuses.map((s) => (
+                <button
+                  key={s}
+                  aria-pressed={status === s}
+                  onClick={() => setStatus(s)}
+                >
+                  {s === "Draft" ? "Drafts" : s}
+                </button>
+              ))}
+            </div>
+            <div className="relative event-search">
               <MagnifyingGlassIcon
                 aria-hidden
                 size={20}
-                className="absolute left-4 top-3.5 text-muted-foreground"
+                className="absolute left-3 top-2.5 text-muted-foreground"
               />
               <Input
                 type="search"
                 aria-label="Search your events"
                 placeholder="Search events"
-                className="pl-12"
+                className="pl-10"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
             </div>
-            <label className="sr-only" htmlFor="status">
-              Event status
-            </label>
-            <select
-              id="status"
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-            >
-              {eventStatuses.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
           </div>
-          <div className="event-result" role="status">
+          <div
+            className={
+              query || status !== "All events" ? "event-result" : "sr-only"
+            }
+            role="status"
+          >
             {filtered.length} {filtered.length === 1 ? "event" : "events"}
             {(query || status !== "All events") && (
               <button
@@ -416,64 +398,6 @@ export function EventsView() {
           )}
         </section>
       )}
-    </>
-  );
-}
-export function SettingsView() {
-  const { identity, preview } = useWorkspace();
-  return (
-    <>
-      <Heading
-        title="Settings"
-        description="The identity behind your gatherings."
-      />
-      <section className="profile-settings">
-        <h2>Organizer profile</h2>
-        <p className="mb-5 text-sm text-muted-foreground">
-          Profile editing will be available in a later phase.
-        </p>
-        <dl>
-          {[
-            ["Organizer name", identity.name],
-            ["Full name", identity.fullName || "Not set"],
-            ["Account email", identity.email],
-            ["About", identity.bio || "No introduction added"],
-          ].map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-        {preview && (
-          <p className="mt-6 text-sm text-muted-foreground">
-            This sample identity comes from the onboarding preview when
-            available.
-          </p>
-        )}
-      </section>
-    </>
-  );
-}
-export function EditorPlaceholder() {
-  const { preview } = useWorkspace();
-  return (
-    <>
-      <Heading
-        title="Create event"
-        description="Give your next gathering a home."
-      />
-      <section className="profile-settings grid justify-items-start gap-5">
-        <TicketIcon size={40} weight="duotone" className="text-primary" />
-        <h2>The event editor is next.</h2>
-        <p>
-          Creating and saving events will be available soon.
-          {preview ? " You’re exploring the local workspace preview." : ""}
-        </p>
-        <Link className="text-primary underline" href="/dashboard/events">
-          Back to your events
-        </Link>
-      </section>
     </>
   );
 }

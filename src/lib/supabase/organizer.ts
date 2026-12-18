@@ -4,7 +4,7 @@ export async function organizerFor(userId: string) {
   if (!db) throw new Error("Supabase is not connected.");
   const { data, error } = await db
     .from("organizers")
-    .select("id,name,bio,logo_path")
+    .select("id,name,bio,logo_path,website")
     .eq("owner_id", userId)
     .maybeSingle();
   if (error)

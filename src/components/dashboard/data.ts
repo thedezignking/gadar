@@ -34,6 +34,7 @@ export async function dashboardData() {
     fullName: profile.full_name || "",
     email: user.email || "",
     bio: organizer.bio || "",
+    website: organizer.website || "",
     logo: await image(organizer.logo_path),
   };
   const records: OrganizerEvent[] = await Promise.all(

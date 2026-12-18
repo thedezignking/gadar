@@ -8,8 +8,9 @@ import {
   SquaresFourIcon,
   CalendarBlankIcon,
   GearSixIcon,
-  ArrowUpRightIcon,
-  CaretDownIcon,
+  CompassIcon,
+  TicketIcon,
+  ArrowsLeftRightIcon,
   ListIcon,
   SignOutIcon,
   ArrowRightIcon,
@@ -20,7 +21,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+
 import { signOut } from "@/app/auth/actions";
 import type { OrganizerEvent, OrganizerIdentity } from "@/lib/dashboard";
 
@@ -28,6 +29,7 @@ type Store = {
   basePath: string;
   preview: boolean;
   identity: OrganizerIdentity;
+  saveSample: (value: OrganizerIdentity) => void;
   events: OrganizerEvent[];
   remove: (id: string) => void;
   notify: (title: string, text: string) => void;
@@ -104,11 +106,10 @@ export default function Workspace({
     ? "/preview/dashboard"
     : "/dashboard";
   const [localEvents, setLocalEvents] = useState<OrganizerEvent[]>([]);
-  const [identity, setIdentity] = useState(initial),
+  const [sample, setIdentity] = useState(initial),
     [events, setEvents] = useState(records),
     [populated, setPopulated] = useState(false),
     [modal, setModal] = useState<{ title: string; text: string } | null>(null),
-    [account, showAccount] = useState(false),
     [menu, showMenu] = useState(false);
   useEffect(() => {
     if (!preview) return;
@@ -124,6 +125,8 @@ export default function Workspace({
             name: data.name,
             fullName: data.full || "",
             bio: data.bio || "",
+            website: data.website || "",
+            logo: data.logo || null,
           });
         }
       }
@@ -170,39 +173,79 @@ export default function Workspace({
     setPopulated(!populated);
     setEvents(populated ? [] : samples());
   }
-  const links = (
+  const identity = preview ? sample : initial;
+  const attending = path === basePath + "/tickets";
+  function saveSample(value: OrganizerIdentity) {
+    sessionStorage.setItem(
+      "gadar-onboarding-preview",
+      JSON.stringify({ ...value, full: value.fullName }),
+    );
+    setIdentity(value);
+  }
+  const close = () => showMenu(false);
+  const navigation = (
     <>
-      {nav.map(([title, href, Icon]) => (
-        <Link
-          onClick={() => showMenu(false)}
-          key={href}
-          href={href.replace("/dashboard", basePath)}
-          aria-current={
-            (
-              href === "/dashboard"
-                ? path === href.replace("/dashboard", basePath)
-                : path.startsWith(href.replace("/dashboard", basePath))
-            )
-              ? "page"
-              : undefined
-          }
-        >
-          <Icon
-            size={21}
-            weight={
-              (
-                href === "/dashboard"
-                  ? path === href.replace("/dashboard", basePath)
-                  : path.startsWith(href.replace("/dashboard", basePath))
-              )
-                ? "fill"
-                : "regular"
-            }
-            aria-hidden
-          />
-          {title}
+      <nav aria-label="Workspace">
+        {attending ? (
+          <Link
+            href={basePath + "/tickets"}
+            aria-current="page"
+            onClick={close}
+          >
+            <TicketIcon size={22} />
+            My tickets
+          </Link>
+        ) : (
+          nav.map(([title, href, Icon]) => {
+            const target = href.replace("/dashboard", basePath);
+            const active =
+              path === target ||
+              (target !== basePath && path.startsWith(target + "/"));
+            return (
+              <Link
+                key={href}
+                href={target}
+                aria-current={active ? "page" : undefined}
+                onClick={close}
+              >
+                <Icon
+                  size={22}
+                  weight={active ? "fill" : "regular"}
+                  aria-hidden
+                />
+                {title}
+              </Link>
+            );
+          })
+        )}
+      </nav>
+      <div className="workspace-utils">
+        <Link href="/#explore" onClick={close}>
+          <CompassIcon size={22} />
+          Discover events
         </Link>
-      ))}
+        {!preview && (
+          <form action={signOut}>
+            <button type="submit">
+              <SignOutIcon size={22} />
+              Sign out
+            </button>
+          </form>
+        )}
+        <Link
+          className="mode-switch"
+          onClick={close}
+          href={basePath + (attending ? "/events" : "/tickets")}
+        >
+          {attending ? (
+            <CalendarBlankIcon size={21} />
+          ) : (
+            <TicketIcon size={21} />
+          )}
+          {attending ? "My events" : "My tickets"}
+          <ArrowsLeftRightIcon size={18} />
+        </Link>
+      </div>
     </>
   );
   return (
@@ -211,6 +254,7 @@ export default function Workspace({
         basePath,
         preview,
         identity,
+        saveSample,
         events: [...localEvents, ...events],
         remove: (id) => setEvents(events.filter((e) => e.id !== id)),
         notify: (title, text) => setModal({ title, text }),
@@ -221,105 +265,66 @@ export default function Workspace({
           <Link className="brand" href="/">
             Gadar
           </Link>
-          <span className="workspace-label">Organizer workspace</span>
-          <Link className="view-site" href="/">
-            View site <ArrowUpRightIcon size={16} />
-          </Link>
-          <button
-            className="account-button"
-            onClick={() => showAccount(true)}
-            aria-label="Open account menu"
+          <Link
+            className="mobile-switch"
+            href={basePath + (attending ? "/events" : "/tickets")}
           >
-            <span>
-              {(identity.fullName || identity.name).slice(0, 1).toUpperCase()}
-            </span>
-            <CaretDownIcon size={14} />
-          </button>
+            {attending ? "My events" : "My tickets"}{" "}
+            <ArrowsLeftRightIcon size={16} />
+          </Link>
           <button
             className="workspace-mobile"
             aria-label="Open workspace navigation"
+            aria-expanded={menu}
             onClick={() => showMenu(true)}
           >
             <ListIcon size={24} />
           </button>
         </header>
         <aside className="workspace-sidebar">
-          <div className="organizer-id">
-            <div className="organizer-mark">
-              {identity.logo ? (
-                <Logo src={identity.logo} />
-              ) : (
-                identity.name.slice(0, 1).toUpperCase()
-              )}
-            </div>
-            <strong>{identity.name}</strong>
-            <small>Organizer</small>
-          </div>
-          <nav aria-label="Workspace">{links}</nav>
-          <Link href="/" className="back-site">
-            Good things happen together.
-            <ArrowUpRightIcon size={16} />
+          <Link className="brand" href="/">
+            Gadar
           </Link>
+          {navigation}
         </aside>
         <div className="workspace-body">
           {preview && (
             <div className="workspace-preview">
               <p>
                 <strong>Workspace preview</strong>
-                <span>
-                  {" "}
-                  Sample records only. Changes here do not affect live events.
-                </span>
+                <span> Changes stay in this browser.</span>
               </p>
-              <button onClick={switchSample}>
-                {populated ? "Show new organizer" : "Show sample events"}
-                <ArrowRightIcon size={16} />
-              </button>
+              {(path === basePath || path === basePath + "/events") && (
+                <button onClick={switchSample}>
+                  {populated ? "Show new organizer" : "Show sample events"}
+                  <ArrowRightIcon size={16} />
+                </button>
+              )}
             </div>
           )}
           <main className="workspace-main">{children}</main>
         </div>
       </div>
+      <Dialog open={menu} onOpenChange={showMenu}>
+        <DialogContent className="workspace-drawer">
+          <DialogTitle className="sr-only">Workspace</DialogTitle>
+          <Link href="/" className="brand">
+            Gadar
+          </Link>
+          {navigation}
+        </DialogContent>
+      </Dialog>
       <Dialog
-        open={account || menu || !!modal}
+        open={!!modal}
         onOpenChange={(open) => {
-          if (!open) {
-            showAccount(false);
-            showMenu(false);
-            setModal(null);
-          }
+          if (!open) setModal(null);
         }}
       >
         <DialogContent className="p-6">
           <DialogTitle className="pr-10 text-section">
-            {account ? "Your account" : menu ? "Workspace" : modal?.title}
+            {modal?.title}
           </DialogTitle>
-          {account ? (
-            <>
-              <p className="break-words font-semibold">
-                {identity.fullName || identity.name}
-              </p>
-              <p className="break-all text-muted-foreground">
-                {identity.email}
-              </p>
-              {preview ? (
-                <p className="text-sm">
-                  This is a local preview. No account is signed in.
-                </p>
-              ) : (
-                <form action={signOut}>
-                  <Button variant="outline" type="submit">
-                    <SignOutIcon />
-                    Sign out
-                  </Button>
-                </form>
-              )}
-            </>
-          ) : menu ? (
-            <nav className="workspace-menu">{links}</nav>
-          ) : (
-            <DialogDescription>{modal?.text}</DialogDescription>
-          )}
+          <DialogDescription>{modal?.text}</DialogDescription>
         </DialogContent>
       </Dialog>
     </Context.Provider>

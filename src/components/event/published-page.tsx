@@ -11,6 +11,7 @@ import {
 } from "@phosphor-icons/react";
 import SiteFrame from "@/components/site-frame";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { buttonVariants } from "@/components/ui/button";
 import { Share } from "./event-page";
 import { FormattedDescription } from "@/components/editor/description";
 import type { PublishedEvent } from "@/lib/published-events";
@@ -20,9 +21,12 @@ export default function PublishedPage({
   event: e,
   local = false,
   back = "",
+  availability,
 }: {
   event: PublishedEvent;
   local?: boolean;
+  /** Live places per ticket type; null when it couldn’t load. */
+  availability?: { id: string; remaining: number; onSale: boolean }[] | null;
   /** Discovery filters to restore on the way back. */
   back?: string;
 }) {
@@ -57,6 +61,19 @@ export default function PublishedPage({
               Local publication preview · This page exists only in this browser.
               It is not a live public event.
             </p>
+          )}
+          {e.status && e.status !== "published" && (
+            <section role="status" className="ticket-panel mb-6">
+              <h2>
+                {e.status === "cancelled"
+                  ? "This event is cancelled"
+                  : "This event is postponed"}
+              </h2>
+              <p>
+                Registration and admission are stopped. Existing bookings are
+                kept for your records.
+              </p>
+            </section>
           )}
           <div className="event-columns">
             <aside>
@@ -125,19 +142,53 @@ export default function PublishedPage({
               </div>
               <section className="ticket-panel" style={{ display: "grid" }}>
                 <h2>Tickets</h2>
-                {e.tickets.map((t, i) => (
-                  <div key={i} className="tier">
-                    <span>
-                      {t.name}
-                      <small>{t.description}</small>
-                    </span>
-                    <strong>Free</strong>
-                  </div>
-                ))}
-                <p className="text-sm text-muted-foreground">
-                  Registration will open when ticketing is available. No places
-                  can be booked yet.
-                </p>
+                {e.tickets.map((t, i) => {
+                  const s = availability?.find((a) => a.id === t.id);
+                  const note = !s
+                    ? t.description
+                    : s.remaining <= 0
+                      ? "Sold out"
+                      : !s.onSale
+                        ? "Not on sale now"
+                        : s.remaining <= 10
+                          ? s.remaining +
+                            (s.remaining === 1 ? " place left" : " places left")
+                          : t.description;
+                  return (
+                    <div key={t.id || i} className="tier">
+                      <span>
+                        {t.name}
+                        {note && <small>{note}</small>}
+                      </span>
+                      <strong>Free</strong>
+                    </div>
+                  );
+                })}
+                {local ? (
+                  <p className="text-sm text-muted-foreground">
+                    Registration isn’t available in a local preview.
+                  </p>
+                ) : e.status && e.status !== "published" ? (
+                  <p>Registration is closed.</p>
+                ) : availability === null ? (
+                  <p role="status" className="text-sm text-muted-foreground">
+                    Availability couldn’t load. Refresh to try again.
+                  </p>
+                ) : availability?.some((a) => a.onSale && a.remaining > 0) ? (
+                  <Link
+                    className={buttonVariants() + " w-full"}
+                    href={"/events/" + e.slug + "/register"}
+                  >
+                    <TicketIcon />
+                    Register for free
+                  </Link>
+                ) : (
+                  <p role="status" className="font-semibold">
+                    {availability?.every((a) => a.remaining <= 0)
+                      ? "This event is fully booked."
+                      : "Registration isn’t open right now."}
+                  </p>
+                )}
               </section>
               <section className="details-block">
                 <h2>About this event</h2>

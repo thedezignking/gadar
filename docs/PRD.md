@@ -148,6 +148,10 @@ Use one organizer profile per account initially. After authentication and onboar
 
 Support in-person and online events. Public events appear in discovery with manually curated featured listings. Unlisted events are accessible only by direct link. Support free, paid and mixed tickets with configurable sales windows. Paid sales stay disabled until Milestone E. Sold-out status follows remaining inventory. Only drafts may be deleted.
 
+### Milestone C decisions
+
+Free bookings take 1–5 places under one full name and email. Each email may hold one confirmed booking per event; a repeat attempt is refused without revealing the existing booking. Registration stays open while a ticket type is within its sales window and the event has not ended. A booking's receipt opens with a secret kept in the registering browser; recovery from another device arrives with emailed tickets (9a/9b).
+
 ## 9. Integrations
 
 | Area | Approved choice |
@@ -233,7 +237,7 @@ If the real event is free, record the paid-path test separately. Do not claim li
 | Q2 | Which devices and performance targets should we test? | Phase 12 quality review |
 | Q3 | How long do ticket links last and can they be reused? How do staff accept invitations? | Phases 9–11 |
 | Q4 | Can dates be in the past? Can guests request refunds after rescheduling? What upload limits apply to event artwork? | Phase 4 |
-| Q5 | Can one buyer book several places or register twice? When is the last place held, released or reassigned after timeout? What if payment arrives after release? | Phases 6–8 |
+| Q5 | ~~Can one buyer book several places or register twice?~~ Decided 17 Dec 2026 for free bookings: up to 5 places per booking under one name and email; one confirmed booking per email per event. Still open: when is the last paid place held, released or reassigned after timeout? What if payment arrives after release? | Phases 6–8 |
 | Q6 | Can Paystack settle eligible pre-event sales to organizer subaccounts on the target schedule with zero Gadar commission? Confirm cutoffs, holidays, verification, hold release and failed settlements. What counts toward reported sales? | Phases 7, 7a and 10 |
 | Q7 | What confirms payment? How are abandoned, delayed, duplicate or mismatched confirmations resolved? Under Paystack’s terms, who funds refunds and chargebacks after settlement if an organizer has insufficient funds? | Phases 7–8a |
 | Q8 | What if delivery fails or contact information is wrong? | Phase 9 |
@@ -249,3 +253,65 @@ If the real event is free, record the paid-path test separately. Do not claim li
 - **Entry.** Two devices present the same QR before either shows success. Verify one admission and one repeat warning. Reconcile a lost response before retrying.
 - **Privacy.** A different organizer opens a copied export address. Check that the link alone cannot reveal the attendee list. Review what happens to past exports after deletion.
 - **Discovery.** Verify that an event can be found through search and filters without a shared link. Check featured placement separately.
+
+### Ticket delivery and recovery · 18 December 2026
+
+Each confirmed place gets a persistent QR credential, including multiple places
+under one booking. A confirmation email links to the tickets and attaches one QR
+image per place. Recovery sends a single-use link valid for 24 hours; opening its
+landing page does not consume it. The guest confirms opening on that device,
+which receives a private 30-day ticket session. Redeeming a new link rotates the
+booking access secret; earlier device sessions may require fresh recovery.
+Recovery never creates additional places or replaces ticket identities. QR codes
+are private bearer credentials. Admission verification remains milestone D.
+
+Email requests have uniform responses, a five-minute address cooldown and a
+source limit of ten per hour. Delivery failures keep confirmed places and retry
+from a durable queue. Wrong contact information cannot be corrected anonymously;
+the guest must contact the organizer pending a verified correction workflow.
+
+### C 4a delivery detail · 18 December 2026
+
+Before applying published edits, the owner sees changed schedule/venue values and
+the number of booking emails to queue. All changes to start/end time, timezone,
+format, venue or address notify confirmed bookings; description and artwork edits
+stay silent. Cancellation is final, retains bookings and ticket identities, stops
+registration and ticket admission eligibility, and leaves a public cancellation
+notice. Postponement currently pauses registration/admission and notifies guests;
+rescheduling/resumption remains unavailable. Paid cancellation awaits refunds.
+
+### Attendee management and owner check-in · 18 December 2026
+
+Owners can search by full name, email or ticket reference. Lists and CSV exports
+contain one row per place: ticket ID, booking ID, name, email, ticket type, ordinal,
+free/paid kind, booking status, registration time and admission time. Exports are
+owner-only and protect spreadsheet cells from formula interpretation. Bookings,
+confirmed places and actual admissions are shown as distinct counts.
+
+Owner check-in supports camera QR decoding, pasted QR content and confirmed manual
+admission from lookup. One QR admits one place. Admission requires online server
+confirmation; invalid, wrong-event, inactive, closed and duplicate outcomes differ.
+Duplicate scans show the original time. An uncertain response retains the same
+request and must be rechecked before allowing entry. No offline admission is
+queued. Helpers and event-specific invitations remain separate D 10a work; these
+owner routes do not grant helper access.
+
+### Helper invitations and access · 18 December 2026
+
+Owners invite a helper by email for a current published event. Invitations expire
+in seven days; a pending invitation can be resent after five minutes. An owner
+can invite up to 50 distinct helper addresses per event. The helper signs in or
+creates an account, verifies that same email address and explicitly accepts at
+/check-in. No organizer profile is required. An invitation email is not an access
+credential: acceptance checks the verified email stored in Supabase Auth. Accepted
+access belongs to that account until revoked; the seven-day expiry applies only
+to acceptance. Owners may re-invite revoked helpers, requiring acceptance again.
+
+The helper workspace shows only assigned events, camera/pasted-QR check-in and
+manual search by name, email or ticket reference. Search requires at least two
+characters and returns 25 rows per page. It exposes only the information needed
+for admission, excluding QR secrets, booking references, payment kind and
+registration timestamps. Helpers cannot edit events, export attendees, view
+finances or manage helpers. Each lookup and admission checks the live assignment;
+revocation stops the next operation, including rechecking a previous admission.
+An operation already holding the assignment lock completes before revocation.

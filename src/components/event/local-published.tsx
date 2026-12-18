@@ -36,6 +36,7 @@ export default function LocalPublished({ id }: { id: string }) {
             artwork: url,
             artworkFit: d.artworkFit,
             tickets: d.tickets.map((t) => ({
+              id: t.id,
               name: t.name,
               description: t.description,
               quantity: Number(t.quantity),

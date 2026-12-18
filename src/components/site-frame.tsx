@@ -9,18 +9,8 @@ import {
   ListIcon,
 } from "@phosphor-icons/react";
 import { Button } from "./ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-  DialogClose,
-} from "./ui/dialog";
-const notices = {
-  "My tickets":
-    "This preview contains demo events only. Ticket delivery and recovery will be available when live registration opens.",
-};
-type Panel = keyof typeof notices | "Menu" | null;
+import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
+type Panel = "Menu" | null;
 
 export default function SiteFrame({
   children,
@@ -54,26 +44,28 @@ export default function SiteFrame({
         <CompassIcon />
         Discover
       </Link>
-      <button onClick={() => setPanel("My tickets")}>
+      <Link
+        href={signedIn ? "/dashboard/tickets" : "/tickets"}
+        onClick={() => setPanel(null)}
+      >
         <TicketIcon />
         My tickets
-      </button>
+      </Link>
       <button onClick={createEvent}>
         <PlusIcon />
         Create event
       </button>
       <Button
+        variant="outline"
         onClick={() => {
           setPanel(null);
-          router.push(signedIn ? "/dashboard" : "/login");
+          router.push(signedIn ? "/dashboard/events" : "/login");
         }}
       >
-        {signedIn ? "Dashboard" : "Log in"}
+        {signedIn ? "My events" : "Log in"}
       </Button>
     </>
   );
-  const intro =
-    panel && panel in notices ? notices[panel as keyof typeof notices] : null;
   return (
     <div className="discover">
       <header className="topbar">
@@ -98,8 +90,12 @@ export default function SiteFrame({
         </Link>
         <span>Good things happen together.</span>
         <Link href="/#explore">Discover</Link>
-        <button onClick={() => setPanel("My tickets")}>My tickets</button>
-        <button onClick={createEvent}>Create event</button>
+        <Link
+          href={signedIn ? "/dashboard/tickets" : "/tickets"}
+          onClick={() => setPanel(null)}
+        >
+          My tickets
+        </Link>
       </footer>
       <Dialog
         open={!!panel}
@@ -110,15 +106,6 @@ export default function SiteFrame({
         <DialogContent className="max-h-[90dvh] overflow-auto p-6 sm:max-w-md">
           <DialogTitle className="pr-10 text-section">{panel}</DialogTitle>
           {panel === "Menu" && <nav className="menu-links">{actions}</nav>}
-
-          {intro && (
-            <>
-              <DialogDescription className="text-base">
-                {intro}
-              </DialogDescription>
-              <DialogClose render={<Button />}>Continue browsing</DialogClose>
-            </>
-          )}
         </DialogContent>
       </Dialog>
     </div>

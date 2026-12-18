@@ -119,8 +119,10 @@ export function Featured({ items, back }: Props) {
       <div ref={rail} className="rail">
         {items.map((e) => (
           <Link href={path(e.id, back)} className="feature" key={e.id}>
-            <Artwork item={e} />
-            <span className="demo">Demo</span>
+            <div className="feature-art">
+              <Artwork item={e} />
+              <span className="demo">Demo</span>
+            </div>
             <div className="caption">
               <h3>{e.title}</h3>
               <span>
@@ -140,10 +142,10 @@ export function Card({ item: e, back }: { item: Listing; back?: string }) {
         <Artwork item={e} />
         {!e.live && <span className="demo">Demo</span>}
       </div>
-      <p className="mt-4 text-sm font-semibold text-primary">
+      <p className="mt-3 text-sm text-muted-foreground">
         {e.when} · {e.time} WAT
       </p>
-      <h3 className="my-1 text-lg">{e.title}</h3>
+      <h3 className="my-1 text-lg leading-6">{e.title}</h3>
       <p className="flex items-center gap-1 text-sm text-muted-foreground">
         <MapPinIcon size={16} />
         {e.city === "Online"

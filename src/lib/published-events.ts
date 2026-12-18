@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { config } from "@/lib/supabase/config";
 import { cities, dayMs, type Listing } from "@/lib/events";
 export type PublishedEvent = {
+  status?: string;
   id: string;
   slug: string;
   title: string;
@@ -19,6 +20,10 @@ export type PublishedEvent = {
   artwork: string;
   artworkFit: "contain" | "cover";
   tickets: {
+    /** Bookable ticket type id. Absent only in local browser previews. */
+    id: string;
+    start?: string | null;
+    end?: string | null;
     name: string;
     description: string;
     quantity: number;
@@ -57,7 +62,10 @@ export const publishedEvent = cache(async function publishedEvent(
   };
 });
 
-type DiscoveryRecord = PublishedEvent & { publishedAt: string };
+type DiscoveryRecord = PublishedEvent & {
+  publishedAt: string;
+  soldOut?: boolean;
+};
 const wat = 3600000;
 const places = cities.filter((c) => c !== "All locations" && c !== "Online");
 // Published events have free-text addresses; match a known city for the
@@ -101,7 +109,7 @@ export function toListings(
       }),
       art: "",
       description: plainDescription(e.description, 2000),
-      sold: false,
+      sold: !!e.soldOut,
       date,
       minutes,
       // Demo listings use 0–99; real publications sort as newer.
@@ -112,7 +120,11 @@ export function toListings(
         month: "short",
         timeZone: "UTC",
       }),
-      cost: price ? "From ₦" + price.toLocaleString("en-NG") : "Free",
+      cost: e.soldOut
+        ? "Sold out"
+        : price
+          ? "From ₦" + price.toLocaleString("en-NG")
+          : "Free",
       live: true,
       image: image(e.artwork),
       fit: e.artworkFit,

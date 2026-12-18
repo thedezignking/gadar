@@ -3,6 +3,7 @@ export type OrganizerIdentity = {
   fullName: string;
   email: string;
   bio: string;
+  website?: string;
   logo: string | null;
 };
 export type OrganizerEvent = {

@@ -17,7 +17,6 @@ import {
   MartiniIcon,
   SlidersHorizontalIcon,
   MagnifyingGlassIcon,
-  ArrowRightIcon,
 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -131,8 +130,7 @@ export default function Discovery({
         )
       }
     >
-      {(createEvent) => (
-        <>
+      <>
           <main className="wrap">
             <div ref={hero} className="welcome">
               <div>
@@ -151,7 +149,7 @@ export default function Discovery({
                   </span>
                 </h1>
                 <p>
-                  Discover events, meet people and find your next experience.
+                  Find your next concert, workshop or gathering.
                 </p>
               </div>
               <Image
@@ -286,15 +284,7 @@ export default function Discovery({
                 </Button>
               )}
             </section>
-            <section className="host">
-              <div>
-                <h2>Bring your people together.</h2>
-                <p>Create, share and manage your next event with Gadar.</p>
-              </div>
-              <Button onClick={createEvent}>
-                Create an event <ArrowRightIcon weight="bold" />
-              </Button>
-            </section>
+
           </main>
           <Dialog
             open={!!panel}
@@ -318,8 +308,7 @@ export default function Discovery({
               {panel === "Search" && search}{" "}
             </DialogContent>
           </Dialog>
-        </>
-      )}
+      </>
     </SiteFrame>
   );
 }

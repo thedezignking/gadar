@@ -364,7 +364,6 @@ function EditorForm({
       )}
       <div className="editor-title">
         <h1>{draft.title || "Create an event"}</h1>
-        <p>A little planning. A great gathering.</p>
       </div>
       <div className="editor-columns">
         <aside id="artwork">
@@ -394,7 +393,6 @@ function EditorForm({
                 <div>
                   <ImageIcon size={40} weight="duotone" />
                   <strong>Add event artwork</strong>
-                  <p>Drop your image here</p>
                 </div>
               )}
             </div>
@@ -416,7 +414,7 @@ function EditorForm({
             <p className="text-sm text-muted-foreground">
               JPG, PNG or WebP · Up to 2 MB
               <br />
-              Square recommended. Your original is preserved.
+              Square recommended.
             </p>
             {image && (
               <>
@@ -553,10 +551,7 @@ function EditorForm({
                   />
                 )}
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">
-                Format with the toolbar. Preview shows how your description will
-                look.
-              </p>
+
             </div>
           </section>
           <section id="schedule">
@@ -717,8 +712,7 @@ function EditorForm({
                   </select>
                 </label>
                 <p className="editor-hint">
-                  Paid tickets can be configured now. Publishing them requires
-                  the payment setup in a later phase.
+                  Paid publishing is unavailable until payments are set up.
                 </p>
               </>
             )}

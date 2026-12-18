@@ -1,5 +1,6 @@
 import { publishedEvent, plainDescription } from "@/lib/published-events";
 import PublishedPage from "@/components/event/published-page";
+import { ticketAvailability } from "@/lib/registration";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
@@ -82,7 +83,14 @@ export default async function Page({ params, searchParams }: Props) {
       if (Object.hasOwn(defaults, k) || k === "show") query.set(k, v);
     }
   const live = await publishedEvent(slug);
-  if (live) return <PublishedPage event={live} back={query.toString()} />;
+  if (live)
+    return (
+      <PublishedPage
+        event={live}
+        back={query.toString()}
+        availability={await ticketAvailability(slug)}
+      />
+    );
   const item = lookup(slug);
   if (!item) notFound();
   return (

@@ -1,14 +1,13 @@
 .editor-top {
   position: sticky;
-  top: 76px;
+  top: 0;
   z-index: 12;
   margin: -12px 0 28px;
   padding: 12px 0;
-  background: var(--background);
+  background: var(--card);
   display: flex;
   align-items: center;
   gap: 14px;
-  border-bottom: 1px solid var(--border);
 }
 .editor-top > a {
   display: flex;
@@ -47,7 +46,7 @@
 }
 .editor-art-panel {
   position: sticky;
-  top: 160px;
+  top: 88px;
   display: grid;
   gap: 14px;
 }
@@ -57,8 +56,8 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: #fff0dd;
-  color: var(--plum);
+  background: var(--muted);
+  color: var(--muted-foreground);
   border-radius: 16px;
   border: 1px dashed #baa38f;
 }
@@ -110,12 +109,11 @@
 .editor-section-nav {
   display: grid;
   gap: 4px;
-  border-top: 1px solid var(--border);
   margin-top: 10px;
   padding-top: 12px;
 }
 .editor-section-nav a {
-  min-height: 36px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   font-size: 14px;
@@ -212,7 +210,7 @@
 .rich-toolbar button {
   display: grid;
   place-items: center;
-  min-width: 40px;
+  min-width: 44px;
   height: 44px;
   font-size: 18px;
   border-radius: 8px;
@@ -293,7 +291,7 @@
 .editor-ticket button {
   display: grid;
   place-items: center;
-  min-width: 40px;
+  min-width: 44px;
   min-height: 44px;
   color: var(--muted-foreground);
 }
@@ -404,7 +402,7 @@
   padding-left: 20px;
 }
 .review-issues button {
-  min-height: 36px;
+  min-height: 44px;
   color: var(--primary);
   text-align: left;
   text-decoration: underline;
@@ -656,5 +654,113 @@
   }
   .readiness strong {
     font-size: 14px;
+  }
+}
+
+@media (max-width: 700px) {
+  .editor-title {
+    margin-bottom: 24px;
+  }
+  .editor-art-panel {
+    max-width: none;
+  }
+  .editor-drop:not(:has(img)) {
+    aspect-ratio: 2;
+  }
+
+  .editor-fields section {
+    border-radius: 16px;
+    gap: 18px;
+  }
+  .editor-fields h2,
+  .manage-panel h2 {
+    font-size: 20px;
+  }
+  .editor-fields input,
+  .editor-fields select,
+  .description-input,
+  .ticket-form input,
+  .ticket-form select {
+    font-size: 16px;
+  }
+  .editor-bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .editor-bottom > span {
+    grid-column: 1 / -1;
+  }
+  .editor-segment {
+    width: 100%;
+  }
+  .editor-segment button {
+    min-width: 0;
+    padding-inline: 8px;
+  }
+  .manage-heading h1 {
+    font-size: 24px;
+  }
+}
+
+.editor-fields section {
+  border: 0;
+  margin: 0 0 40px;
+  padding: 0;
+  background: transparent;
+}
+.editor-fields h2 {
+  font-size: 20px;
+}
+.editor-fields :is(input:not([type="radio"]), select),
+.rich-editor,
+.frame-choice select {
+  border-color: color-mix(in srgb, var(--input) 58%, white);
+  border-radius: 9px;
+  font-weight: 400;
+}
+.editor-drop {
+  background: var(--background);
+  border: none;
+}
+.art-label,
+.manage-outline {
+  border: none;
+  background: var(--muted);
+  border-radius: 9px;
+  min-height: 40px;
+}
+.editor-fields .visibility-option {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px;
+}
+.visibility-option:has(:checked) {
+  background: var(--background);
+}
+.editor-bottom {
+  padding: 0 0 24px;
+}
+.no-tickets,
+.manage-panel {
+  background: var(--background);
+  border: 0;
+  border-radius: 14px;
+}
+@media (max-width: 800px) {
+  .editor-top {
+    top: 64px;
+  }
+  .editor-top .save-state,
+  .editor-top .save-error {
+    max-width: 100px;
+    text-align: right;
+  }
+  .art-label {
+    min-height: 44px;
+  }
+}
+@media (max-width: 360px) {
+  .editor-bottom {
+    grid-template-columns: 1fr;
   }
 }

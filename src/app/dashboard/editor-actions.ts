@@ -87,7 +87,7 @@ export async function loadEditor(id: string) {
     )
     .eq("id", id)
     .eq("organizer_id", organizer.id)
-    .in("status", ["draft", "published"])
+    .in("status", ["draft", "published", "postponed", "cancelled"])
     .maybeSingle();
   if (error || !data)
     return { error: "This draft couldn’t be found or you don’t have access." };

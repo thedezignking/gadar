@@ -25,6 +25,13 @@ import { localRead, localPublish } from "@/lib/editor/local";
 import { ready, instant, type SavedDraft } from "@/lib/editor/model";
 import { loadEditor } from "@/app/dashboard/editor-actions";
 import { publishEvent } from "@/app/dashboard/manage-actions";
+import Registrations from "./registrations";
+import ManageHelpers from "@/components/helpers/manage";
+import EventLifecycle from "./event-lifecycle";
+import {
+  reviewEventChange,
+  type ChangeReview,
+} from "@/app/dashboard/manage-actions";
 import "./editor.css";
 type RecordData = SavedDraft & {
   url: string;
@@ -40,6 +47,7 @@ export default function Management({ id }: { id: string }) {
     [confirm, setConfirm] = useState(false),
     [pending, start] = useTransition(),
     [message, setMessage] = useState("");
+  const [review, setReview] = useState<ChangeReview | null>(null);
   const [reload, setReload] = useState(0);
   useEffect(() => {
     let active = true,
@@ -138,7 +146,11 @@ export default function Management({ id }: { id: string }) {
               ? preview
                 ? "Published in preview"
                 : "Published"
-              : "Draft"}
+              : record.status === "draft"
+                ? "Draft"
+                : record.status === "cancelled"
+                  ? "Cancelled"
+                  : "Postponed"}
           </span>
           <h1>{d.title || "Untitled event"}</h1>
           <p>
@@ -157,10 +169,12 @@ export default function Management({ id }: { id: string }) {
         </div>
       </header>
       <div className="manage-actions">
-        <Link className="workspace-create" href={edit}>
-          <PencilSimpleIcon />
-          Edit event
-        </Link>
+        {["draft", "published"].includes(record.status) && (
+          <Link className="workspace-create" href={edit}>
+            <PencilSimpleIcon />
+            Edit event
+          </Link>
+        )}
         <Link
           className="manage-outline"
           href={basePath + "/events/" + id + "/preview"}
@@ -175,7 +189,20 @@ export default function Management({ id }: { id: string }) {
           </Link>
         )}
       </div>
-      {published && !changed ? (
+      {record.status !== "draft" && !published ? (
+        <section className="manage-panel">
+          <h2>
+            {record.status === "cancelled"
+              ? "Event cancelled"
+              : "Event postponed"}
+          </h2>
+          <p>
+            Registration and admission are stopped. History and bookings are
+            retained.
+          </p>
+          <Link href={page}>View event notice</Link>
+        </section>
+      ) : published && !changed ? (
         <section className="manage-panel published-notice">
           <CheckCircleIcon size={36} weight="duotone" />
           <h2>
@@ -186,7 +213,7 @@ export default function Management({ id }: { id: string }) {
           <p>
             {preview
               ? "This simulates publishing. The page is available only in this browser."
-              : "You can share the event page now. Homepage discovery integration is coming next, and registration is not open yet."}
+              : "You can share the event page now. Guests can register for free from the event page."}
           </p>
           <div className="manage-url">
             <input
@@ -256,9 +283,19 @@ export default function Management({ id }: { id: string }) {
           )}
           <Button
             disabled={!!issues.length || paid}
-            onClick={() => {
+            onClick={async () => {
               setMessage("");
+              setReview(null);
               setConfirm(true);
+              if (!preview && changed) {
+                try {
+                  const r = await reviewEventChange(id, record.version);
+                  if ("error" in r) setMessage(r.error);
+                  else setReview(r);
+                } catch {
+                  setMessage("Couldn’t review notifications. Try again.");
+                }
+              }
             }}
           >
             {changed
@@ -294,14 +331,27 @@ export default function Management({ id }: { id: string }) {
           <p>
             {d.visibility === "unlisted"
               ? "Accessible to anyone with its link. Excluded from discovery."
-              : "Your published page is accessible by link. Homepage discovery follows in the next milestone."}
+              : "Listed in homepage discovery and accessible by link."}
           </p>
         </section>
       </div>
+      {record.status !== "draft" && !preview && <Registrations id={id} />}
+      {!preview && ["published", "postponed"].includes(record.status) && (
+        <EventLifecycle
+          id={id}
+          revision={record.version}
+          status={record.status}
+          onDone={() => {
+            setReload(reload + 1);
+            router.refresh();
+          }}
+        />
+      )}
+      {!preview && record.status !== "draft" && (
+        <ManageHelpers id={id} status={record.status} />
+      )}
       <p className="editor-hint">
-        Postponement and cancellation will be available alongside attendee
-        notifications. Published events retain their history and cannot be
-        deleted.
+        Published events retain their history and cannot be deleted.
       </p>
       <Dialog
         open={confirm}
@@ -321,9 +371,38 @@ export default function Management({ id }: { id: string }) {
             {preview
               ? "This creates a local publication preview, without publishing to Supabase."
               : changed
-                ? "Review schedule, venue, ticket and visibility changes carefully. No attendee notifications can be sent yet."
+                ? "Schedule and venue changes notify guests automatically. Artwork and description edits stay silent."
                 : "Your event page will be accessible to anyone with its link."}
           </DialogDescription>
+          {changed &&
+            !preview &&
+            (review ? (
+              <section className="space-y-3">
+                <h3>Attendee notification preview</h3>
+                {review.changes.length ? (
+                  <>
+                    <p>
+                      {review.recipients} booking emails will be queued.
+                      Existing ticket identities stay the same.
+                    </p>
+                    {review.changes.map((c) => (
+                      <p key={c.field}>
+                        <strong>{c.field}</strong>
+                        <br />
+                        {c.before || "—"} → {c.after || "—"}
+                      </p>
+                    ))}
+                  </>
+                ) : (
+                  <p>
+                    No schedule or venue changes. No attendee email will be
+                    sent.
+                  </p>
+                )}
+              </section>
+            ) : (
+              <p role="status">Loading notification preview…</p>
+            ))}
           <strong className="text-xl">{d.title}</strong>
           <dl className="confirmation-facts">
             <dt>When</dt>
@@ -341,7 +420,7 @@ export default function Management({ id }: { id: string }) {
             <dd>
               {d.visibility === "unlisted"
                 ? "Unlisted · Link access only"
-                : "Public · Page accessible now; discovery follows next"}
+                : "Public · Listed in discovery and open to registration"}
             </dd>
             <dt>Tickets</dt>
             <dd>
@@ -353,7 +432,7 @@ export default function Management({ id }: { id: string }) {
             </dd>
           </dl>
           <p className="editor-hint">
-            Registration remains unavailable until guest booking is ready.
+            Guests can register as soon as the page is published.
           </p>
           {message && (
             <p role="alert" className="text-destructive">
@@ -370,6 +449,7 @@ export default function Management({ id }: { id: string }) {
             </Button>
             <Button
               loading={pending}
+              disabled={changed && !preview && !review}
               onClick={() =>
                 start(async () => {
                   try {

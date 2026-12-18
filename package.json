@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
-    "test:db": "node supabase/tests/isolation.mjs"
+    "test:db": "node supabase/tests/isolation.mjs",
+    "test:tickets": "node tests/ticket-mail.mjs",
+    "test:attendees": "node tests/attendees.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -17,7 +19,9 @@
     "@supabase/supabase-js": "2.120.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "jsqr": "1.4.0",
     "next": "^16.5.2",
+    "qrcode": "1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwind-merge": "^3.7.3",
@@ -27,6 +31,7 @@
     "@electric-sql/pglite": "0.6.3",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
+    "@types/qrcode": "1.5.6",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "^10.17.0",

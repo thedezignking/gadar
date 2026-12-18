@@ -173,8 +173,8 @@ Derive totals from these records. An export is a copy outside the application. R
 
 ### C · Free booking and delivery
 
-- [ ] **6a · Guest form.** Collect full name and email, show availability, confirm free registration and return a private receipt. **Check** — Complete the flow signed out without Paystack. Refresh the receipt without duplicating the guest.
-- [ ] **6b · Inventory.** Enforce capacity and retry rules server-side. **Check** — Submit the last place from two browsers. Only one confirmation can succeed and the other guest sees recovery options.
+- [ ] **6a · Guest form.** *(Implemented; hosted check pending.)* Collect full name and email, show availability, confirm free registration and return a private receipt. **Check** — Complete the flow signed out without Paystack. Refresh the receipt without duplicating the guest.
+- [ ] **6b · Inventory.** *(Implemented; hosted two-browser race pending.)* Enforce capacity and retry rules server-side. **Check** — Submit the last place from two browsers. Only one confirmation can succeed and the other guest sees recovery options.
 - [ ] **9a · Ticket issuance.** Generate a unique QR reference for each confirmed place and queue the email. **Check** — Open the ticket on a phone. Simulate mail failure and resend without allocating another place.
 - [ ] **9b · Recovery.** Replace My tickets with secure recovery links sent through Resend. **Check** — Recover the original ticket from another device. An unrelated visitor cannot read it or discover which addresses have bookings.
 - [ ] **4a · Changes and cancellation.** Preview significant notifications, pause postponed sales and cancel free events. **Check** — A venue change updates the same ticket, artwork edits stay silent and cancellation prevents registration and entry.
@@ -251,3 +251,115 @@ Migration 20261217214723_live_discovery.sql adds discover_events(), a security-d
 The homepage fetches these on the server, maps them to discovery listings in WAT (src/lib/published-events.ts) and merges them with the labelled demo programme. Search, category, date, price, location, sorting, load more and no-results recovery apply to both. Real events carry no Demo label and use their public artwork and framing. Location matches a known city in the venue or address, otherwise the address's last part. "Newly added" orders real events by first publication, after which demos follow. The featured rail stays curated demos. If the live query fails, discovery shows demos with a notice. Published event pages return to discovery with the visitor's filters.
 
 Verified locally: lint, typecheck, production build, PGlite tests for unlisted exclusion, staged visibility, private-field exclusion, signed-in parity and ended events, a mapping and filter check in Node, and a browser check of the fallback notice and filtered links. Pending: apply the migration on hosted, then publish a public event and find it without its link while signed out. Sold-out display depends on C capacity data; all published tickets are free and unsold until then.
+
+
+## C 6a/6b · Free guest registration and capacity
+
+Decisions (17 December 2026): up to 5 places per booking under one name and email, and one confirmed booking per email per event. QR tickets, email and recovery follow in 9a/9b.
+
+Migration 20261217215929_guest_registration.sql adds ticket_types.issued with a check that it stays within quantity, and a registrations table. Organizers can read their own events' registrations through row-level security, but not the receipt hashes or request ids. register_free() validates the guest, ticket, sales window and event end, refuses repeat emails, and takes places with a conditional update that row-locks the ticket type, so concurrent bookings for the last places serialize. A request id from each form load makes retries return the same booking. Receipts open with a random token: its SHA-256 is stored, and the token sits in an HttpOnly cookie scoped to /bookings/[id]. ticket_availability() exposes remaining places and on-sale state only. discover_events() now reports sold-out events. publish_event() now syncs ticket types by editor ticket id, keeps sales windows and ids in the snapshot, and refuses removing a registered ticket type or shrinking it below booked places. A backfill re-keys any already-published events.
+
+Pages: /events/[slug]/register (ticket choice with remaining places, 1–5 places, name and email), /bookings/[id] (receipt; another device sees a privacy notice), live availability and a Register button on published pages, Sold out in discovery, and a Registrations panel on event management.
+
+Verified locally: lint, typecheck, production build, and PGlite tests for retries with receipt rotation, duplicate emails (case-insensitive), the place limit, exact sell-out, owner-only reads without secrets, other-owner isolation, ticket sync rules, sales windows, ended events and receipt privacy. Demo register links return to the demo page. PGlite runs one connection, so the two-browser race is argued from Postgres row locking rather than tested. Pending: apply this migration after B7's on hosted, then complete the flow signed out, refresh the receipt and race the last place.
+
+## Hosted progress · 18 December 2026
+
+All six migration versions through guest registration are now recorded on
+hosted; discovery and registration SQL were applied in order. Hosted role-based
+transaction tests passed free booking, retry reuse, receipt rotation, duplicate
+email and capacity rejection, with all test writes rolled back. Browser
+verification requires organizer sign-in; uploads, publishing, receipt refresh
+and a simultaneous last-place race remain pending. See HOSTED-CONNECTION.md.
+
+## C 9a/9b implementation · 18 December 2026
+
+Implemented persistent per-place QR tickets, private ticket display, confirmation
+mail outbox, Resend QR attachments, leased retries with provider idempotency,
+and secure email recovery. My tickets now opens the recovery form. Links expire
+in 24 hours, require a button POST and can be used once; recovery preserves ticket
+IDs and allocation. Updated setup requirements are in SUPABASE.md.
+
+Local evidence: database tests cover backfill/atomic issuance, ticket secrecy,
+worker leases and retry identity, stale acknowledgement rejection, recovery
+expiry/single use and throttling. Mocked transport checks cover PNG encoding,
+attachments, stable provider payloads, failures and absent configuration. Hosted
+migration application, Resend app credentials, scheduler and inbox/browser
+acceptance are pending. Earlier hosted publishing/registration tests remain
+paused at the user's request. Change notifications/cancellation remain C 4a.
+
+## C 4a · Change notifications and cancellation · 18 December 2026
+
+Implemented owner notification preview with old/new schedule and venue values,
+recipient counts, automatic durable notice queueing on publication changes,
+silent artwork/description edits, and owner-only cancellation/postponement with
+confirmation. Cancelled/postponed pages retain their public notice; discovery,
+registration and ticket presentation stop admission eligibility. Existing ticket
+identities and history are retained. Paid cancellation is refused pending refunds.
+Postponement currently pauses the event; rescheduling/resumption is not implemented.
+
+Local lint, typecheck, production build, database and mocked transport tests pass.
+Both ticket-delivery and lifecycle migrations are now applied to hosted and history
+is aligned. Hosted role-based transactional acceptance passed publication,
+registration, notification queueing, cancellation and recovery; real Storage,
+browser races and inbox acceptance remain pending credentials and artwork. See
+HOSTED-CONNECTION.md for the exact boundary. The eight-version hosted update
+supersedes earlier migration-pending and tests-paused notes.
+
+### Controlled app-email evidence · 18 December 2026
+
+App credentials are now supplied privately. The authenticated local worker sent
+four controlled messages to the organizer inbox through Resend: confirmation,
+venue change, recovery and cancellation. All jobs were accepted once; worker
+reruns sent zero. Actual artwork Storage uploads passed via the server client.
+The unlisted test event is cancelled with its booking and two QR records retained.
+Recovery single-use and identity tests passed transactionally. Provider delivery
+status lookup was unauthorized, so inbox arrival/browser redemption is still
+unverified. No deployed scheduler exists. See HOSTED-CONNECTION.md for boundaries.
+
+## D 10 / 11a · Owner attendee operations · 18 December 2026
+
+Implemented owner-only attendee search and 100-row cursor pagination, CSV export
+without the earlier 200-booking UI limit, registration/place/admission counts,
+and /dashboard/events/[id]/check-in. Door tools include camera QR decoding (local
+jsQR), pasted QR contents, manual lookup/confirmation, original-time duplicate
+feedback and same-request recheck after uncertain responses. Cameras stop after
+detection, when navigating away or when opening manual admission. Online-only;
+helpers/invitations and the full device/venue rehearsal remain pending.
+
+Applied 20261218201043_attendee_checkin on hosted and aligned its tool-generated
+version 20261218201357. Nine migrations are now recorded. Local database tests
+cover owner isolation, QR credential secrecy, request retry identity, invalid,
+wrong-event/closed rejection, duplicate calls and pagination beyond 200 rows.
+CSV formula protection and an actual QR encoder/decoder roundtrip pass. Hosted
+rolled-back role tests pass. Two concurrent hosted transactions for the isolated
+race fixture returned admitted/duplicate with exactly one check-in. The fixture
+was cancelled and test messages suppressed. Browser tests confirmed attendee
+counts, search empty state, CSV download (two rows), and cancelled door controls.
+Real phone camera scanning, permission-denied behavior, network-loss recheck and
+two-device rehearsal remain outstanding. Do not mark all of D complete.
+
+The user confirmed receipt of the earlier controlled emails. Record this as
+user-reported inbox evidence; provider API delivery lookup remains unavailable.
+
+## D 10a · Helper invitations · 18 December 2026
+
+Implemented owner invite/revoke controls, leased and retryable invitation email,
+verified-email acceptance and standalone helper /check-in routes that do not
+require organizer onboarding. Accepted helper access is event-specific and is
+checked under an assignment row lock on every lookup/admission. Helpers use a
+minimal search reader; the owner attendee/export reader remains owner-only.
+Re-inviting after revocation requires acceptance again. Seven-day invitations,
+five-minute resend cooldown and 50-address event cap are documented in the PRD.
+
+Applied 20261218203537_checkin_helpers on hosted and aligned the generated history
+version 20261218204101. Ten migrations are now recorded. Local tests pass wrong
+account, unverified/expired acceptance, event isolation, minimal response fields,
+owner export denial, helper attribution, revocation and invite mail leasing.
+Hosted role-based acceptance/admission/export-denial/revocation tests passed in
+a rolled-back transaction. Lint, typecheck, QR/CSV tests, mocked mail tests and
+production build pass. Browser checks confirmed the standalone empty assignments
+view and restricted search/door layout using the existing owner session. Real
+helper invitation inbox delivery, helper signup/acceptance in a separate browser
+and physical camera/venue rehearsal remain pending. No real helper invitation
+was sent and no persistent helper assignment was created during testing.

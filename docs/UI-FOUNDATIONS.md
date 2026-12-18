@@ -80,3 +80,52 @@ Inherit text colour for controls. Use Sunroom burnt orange for decorative duoton
 ## Review before implementation
 
 Test at 320, 390, 768 and 1440 px with long titles, a missing poster, empty results, a slow payment and a repeated scan. Confirm keyboard order, visible focus, readable text at 200% zoom and no hidden totals. The logo and web font licensing remain open.
+
+## Design refinement · 18 December 2026
+
+Reference study: Eventbrite discovery and organizer navigation, Tix Africa
+public discovery and organizer event lists, and Shotgun's consumer homepage.
+Sources: https://www.eventbrite.com/d/nigeria--lagos/lagos/,
+https://tix.africa/discover/all and https://shotgun.live/en.
+
+Gadar keeps its Sunroom identity: unboxed discovery cards on canvas, white
+surfaces for inputs and task panels, and event information outside posters.
+Use the existing 48 px display and 22 px section scales instead of oversized
+headings. Featured artwork is compact and landscape; general listings retain
+square artwork. Navigation is neutral; account access uses an outline button
+so the search action stays prominent. Primary controls remain at least 48 px;
+secondary icon controls retain 44 px touch targets. Removed the repeated
+organizer promotion and footer create action, search shadow and event-page
+background wash. Demo labels and recovery directions remain necessary.
+
+Validation: lint and TypeScript pass; desktop discovery reviewed in-browser.
+Mobile and hosted transaction acceptance remain separate checks.
+
+### Workspace refinement
+
+Removed promotional overview/editor subtitles, the overview sharing promotion,
+and duplicate create actions on empty event screens. Settings no longer promotes
+creation in its heading. Retained save status, timezone behaviour, private-draft
+and payment availability guidance. Artwork uses a neutral surface; on phones its
+placeholder is landscape to bring the form into view sooner. Editor toolbar
+controls have 44 px targets and mobile form text is 16 px. Empty panels and tabs
+use tighter spacing; save/review actions share a two-column phone layout.
+
+Browser evidence: sample workspace empty overview, populated event list and
+editor checked at 320 px; editor opening checked at 390 px, including scrolled
+location, tickets, visibility and save/review controls. Desktop overview and
+editor also reviewed. These are layout checks, not hosted workflow acceptance.
+
+### Uiland-informed surface pass
+
+Applied Eventbrite organizer/ticket and Perk form/list references from the Uiland
+study. Workspace chrome now sits on canvas; white marks active navigation,
+event lists and a unified summary strip. Organizer identity is compact. The
+editor uses one white form surface with task dividers, rather than separate
+rounded panels for every section. Selected visibility uses a neutral surface.
+Ticket recovery, receipt and QR pages have an explicit 560 px maximum column;
+QR cards use white, clear code space and a separated reference footer. Recovery
+and admission instructions are shorter; privacy and expiry guidance remain.
+Palette values are unchanged. Reviewed populated/empty sample dashboard and
+editor at 320 px and desktop, and recovery at 390 px. Active private QR tickets
+still need visual verification with an authorized booking.

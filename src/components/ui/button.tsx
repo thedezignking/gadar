@@ -6,7 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-control text-base font-semibold leading-5 transition-colors disabled:opacity-50 [&_svg]:size-[18px]",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-[9px] text-sm font-semibold leading-5 transition-colors disabled:opacity-50 [&_svg]:size-[18px]",
   {
     variants: {
       variant: {
@@ -18,9 +18,9 @@ export const buttonVariants = cva(
         link: "text-primary underline underline-offset-4 hover:enabled:text-pressed",
       },
       size: {
-        default: "min-h-12 px-5 py-3",
-        icon: "size-12",
-        compact: "min-h-11 px-3 text-sm",
+        default: "min-h-11 px-4 py-2.5 md:min-h-10 md:py-2",
+        icon: "size-11 rounded-full",
+        compact: "min-h-11 md:min-h-9 px-3 text-sm",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

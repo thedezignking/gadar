@@ -1,4 +1,6 @@
 "use server";
+import { after } from "next/server";
+import { deliverTicketMail } from "@/lib/tickets/server";
 import { loadEditor } from "./editor-actions";
 import { currentUser, supabase } from "@/lib/supabase/server";
 import { ready } from "@/lib/editor/model";
@@ -53,6 +55,11 @@ export async function publishEvent(id: string, revision: number) {
           "Publication failed. Check event readiness and reload if another tab changed it.",
       };
     }
+    after(async () => {
+      try {
+        await deliverTicketMail(5);
+      } catch {}
+    });
     revalidatePath("/dashboard");
     revalidatePath("/");
     revalidatePath("/events/" + result.data);
@@ -63,4 +70,85 @@ export async function publishEvent(id: string, revision: number) {
         "Couldn’t reach the publishing service. Reload to check the event status before retrying.",
     };
   }
+}
+
+export type RegistrationSummary = {
+  tickets: { id: string; name: string; issued: number; quantity: number }[];
+  rows: {
+    id: string;
+    full_name: string;
+    email: string;
+    places: number;
+    kind: string;
+    status: string;
+    created_at: string;
+    ticket_type_id: string;
+  }[];
+};
+/** Owner-only: row-level security limits both reads to the signed-in owner's events. */
+export async function eventRegistrations(
+  id: string,
+): Promise<RegistrationSummary | { error: string }> {
+  const user = await currentUser();
+  if (!user) return { error: "Sign in again to see registrations." };
+  const db = (await supabase())!;
+  const [tickets, rows] = await Promise.all([
+    db
+      .from("ticket_types")
+      .select("id,name,issued,quantity")
+      .eq("event_id", id)
+      .order("name"),
+    db
+      .from("registrations")
+      .select("id,full_name,email,places,kind,status,created_at,ticket_type_id")
+      .eq("event_id", id)
+      .order("created_at", { ascending: false })
+      .limit(200),
+  ]);
+  if (tickets.error || rows.error)
+    return { error: "Registrations couldn’t load. Refresh to try again." };
+  return { tickets: tickets.data, rows: rows.data };
+}
+
+export type ChangeReview = {
+  changes: { field: string; before: string; after: string }[];
+  recipients: number;
+};
+export async function reviewEventChange(
+  id: string,
+  revision: number,
+): Promise<ChangeReview | { error: string }> {
+  if (!(await currentUser())) return { error: "Sign in again." };
+  const db = (await supabase())!;
+  const { data, error } = await db.rpc("review_event_change", {
+    p_id: id,
+    p_revision: revision,
+  });
+  return error
+    ? { error: "Couldn’t review changes. Reload and try again." }
+    : (data as ChangeReview);
+}
+export async function stopEvent(
+  id: string,
+  revision: number,
+  status: "cancelled" | "postponed",
+) {
+  if (!(await currentUser())) return { error: "Sign in again." };
+  const db = (await supabase())!;
+  const { data, error } = await db.rpc("stop_event", {
+    p_id: id,
+    p_revision: revision,
+    p_status: status,
+  });
+  if (error)
+    return { error: "Couldn’t change event status. Reload and try again." };
+  after(async () => {
+    try {
+      await deliverTicketMail(5);
+    } catch {}
+  });
+  revalidatePath("/");
+  revalidatePath("/dashboard");
+  revalidatePath("/events/" + data);
+  return { slug: String(data) };
 }

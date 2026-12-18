@@ -1,9 +1,5 @@
 .detail {
-  background: radial-gradient(
-    ellipse 76% 580px at 23% 0%,
-    color-mix(in srgb, var(--wash) 20%, transparent),
-    transparent
-  );
+  background: var(--background);
 }
 .event-wrap {
   max-width: 1080px;
@@ -352,4 +348,23 @@
   .related {
     grid-template-columns: 1fr;
   }
+}
+
+/* Private ticket pages use a readable column independent of event-page width. */
+.ticket-shell { width: min(560px, calc(100% - 32px)); margin: 40px auto 64px; overflow-wrap: anywhere; }
+.ticket-recovery { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 32px; }
+.ticket-recovery > p { color: var(--muted-foreground); line-height: 1.6; }
+.ticket-recovery form button { width: 100%; }
+.ticket-event-summary { display: grid; gap: 10px; }
+.ticket-event-summary p { font-size: 15px; color: var(--muted-foreground); }
+.admission-ticket { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px; text-align: center; }
+.admission-ticket h2 { font-size: 16px; letter-spacing: normal; }
+.admission-ticket > p { border-top: 1px dashed var(--border); padding-top: 16px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.booking-summary { border-radius: 16px; }
+@media (max-width: 600px) {
+  .ticket-shell { margin-top: 28px; }
+  .ticket-recovery { padding: 24px 20px; }
+  .admission-ticket { padding: 20px 16px; }
+  .ticket-shell form [data-slot="button"] { width: 100%; }
+  .ticket-shell input { font-size: 16px; }
 }

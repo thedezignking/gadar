@@ -121,7 +121,13 @@ export function AuthForm({
   const [heading, hint, cta] =
     step === "recovery-verify"
       ? ["Check your email", "", "Verify code"]
-      : copy[step];
+      : next.startsWith("/check-in") && (step === "login" || step === "signup")
+        ? [
+            step === "login" ? "Sign in for check-in" : "Create your account",
+            "Use the email address the event owner invited.",
+            step === "login" ? "Log in" : "Create account",
+          ]
+        : copy[step];
   const basic = step === "login" || step === "signup";
   const query =
     next === "/dashboard" ? "" : "?next=" + encodeURIComponent(next);
