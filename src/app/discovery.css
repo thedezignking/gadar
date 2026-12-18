@@ -9,7 +9,6 @@
   background: var(--background);
 }
 .topbar .wrap,
-footer.wrap,
 .desktop-nav,
 .desktop-nav > *:not([data-slot]),
 .quick,
@@ -30,21 +29,22 @@ footer.wrap,
   height: 76px;
   gap: 36px;
 }
+/* Lockup: colour lives only in the mark; the name stays ink and calm. */
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.23em;
-  color: var(--primary);
-  font-weight: 700;
-  font-size: 29px;
-  letter-spacing: -0.055em;
+  gap: 0.3em;
+  color: var(--foreground);
+  font-weight: 600;
+  font-size: 24px;
+  letter-spacing: -0.03em;
   line-height: 1.1;
 }
 .brand::before {
   content: "";
-  width: 1.1em;
-  height: 1.1em;
-  background: currentColor;
+  width: 1.05em;
+  height: 1.05em;
+  background: var(--primary);
   mask: url(/gadar.svg) center/contain no-repeat;
 }
 .desktop-nav {
@@ -66,8 +66,28 @@ footer.wrap,
 .menu-links a {
   color: var(--foreground);
 }
-.desktop-nav button:nth-child(2) {
-  margin-left: auto;
+.nav-pair {
+  gap: 10px;
+}
+/* Quiet secondary next to one filled primary, same size and shape. */
+.nav-pair .nav-button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius);
+  font-size: 15px;
+}
+.nav-pair .nav-login {
+  border-color: var(--border);
+}
+.nav-pair .nav-button {
+  white-space: nowrap;
+}
+.menu-links .nav-pair {
+  display: grid;
+  margin-top: 8px;
+}
+.menu-links .nav-pair .nav-button {
+  min-height: 48px;
 }
 .quick {
   gap: 10px;
@@ -392,19 +412,6 @@ footer.wrap,
   border-radius: 20px;
   flex-wrap: wrap;
 }
-footer.wrap {
-  margin-top: 64px;
-  padding: 32px 0 48px;
-  gap: 24px;
-  font-size: 14px;
-  flex-wrap: wrap;
-}
-footer.wrap span {
-  margin-right: auto;
-}
-footer.wrap .brand {
-  font-size: 28px;
-}
 
 @media (hover: hover) and (pointer: fine) {
   .feature:hover img,
@@ -412,8 +419,6 @@ footer.wrap .brand {
     transform: scale(1.04);
   }
   .event-card:hover h3,
-  footer.wrap a:hover,
-  footer.wrap button:hover,
   .categories button:hover {
     color: var(--primary);
   }
@@ -465,7 +470,7 @@ footer.wrap .brand {
   }
   .topbar .brand {
     margin-right: auto;
-    font-size: 25px;
+    font-size: 22px;
   }
   .welcome {
     grid-template-columns: 58% 42%;
@@ -536,12 +541,6 @@ footer.wrap .brand {
   .host {
     padding: 24px;
     margin: 40px 0 16px;
-  }
-  footer.wrap {
-    gap: 14px;
-  }
-  footer.wrap span {
-    width: 100%;
   }
   .sheet[data-slot="dialog-content"] {
     top: auto;

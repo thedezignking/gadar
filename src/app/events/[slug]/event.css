@@ -321,7 +321,7 @@
   .booking small {
     font-size: 12px;
   }
-  .detail + footer.wrap {
+  .detail + .site-footer {
     padding-bottom: calc(110px + env(safe-area-inset-bottom));
   }
   .fact {

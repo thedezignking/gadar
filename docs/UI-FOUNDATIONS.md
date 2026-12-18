@@ -14,8 +14,8 @@ Give event artwork room to express the host’s personality. Use warm white spac
 | Surface | #FFFFFF | Forms, ticket and list surfaces |
 | Ink | #201D1B | Titles, body, amounts |
 | Secondary | #655E59 | Dates, locations and hints |
-| Action | #C53B16 | Primary button, underlined link, selected control |
-| Action pressed | #A92F10 | Hover and press |
+| Action | #CC4418 | Primary button, underlined link, selected control |
+| Action pressed | #AF3712 | Hover and press |
 | Apricot | #FFBD71 | Artwork backgrounds and warm highlights |
 | Plum | #542746 | Artwork details on apricot |
 | Divider | #E6E1DC | Decorative separation only |
@@ -24,7 +24,7 @@ Give event artwork room to express the host’s personality. Use warm white spac
 | Caution | #905300 | Pending, offline or already used |
 | Error | #B42336 | Failed payment or invalid ticket |
 
-Use white text on action fills. Calculated contrast is 5.24 to 1. Secondary text on canvas is 6.05 to 1. Pair all states with words and a distinct icon. Keep text outside unpredictable event artwork.
+Use white text on action fills. Calculated contrast is 4.76 to 1; action text on canvas is 4.53 to 1. Do not place action-coloured text on the muted surface (#F4F1EC, 4.23 to 1). Secondary text on canvas is 6.05 to 1. Pair all states with words and a distinct icon. Keep text outside unpredictable event artwork.
 
 ## Type
 
@@ -129,3 +129,73 @@ and admission instructions are shorter; privacy and expiry guidance remain.
 Palette values are unchanged. Reviewed populated/empty sample dashboard and
 editor at 320 px and desktop, and recovery at 390 px. Active private QR tickets
 still need visual verification with an authorized booking.
+
+### Shared empty state · 18 December 2026
+
+Restored the original first-run empty state: the ticket-on-arch illustration at
+200 × 110, a borderless filled panel (canvas on white, muted on canvas pages), a 26 px heading and the copy "Your first event
+starts here." / "Add the details, choose your tickets and bring your people
+together." An earlier refinement had shrunk it to 128 px, removed the card and
+replaced the copy. The component now lives in `src/components/ui/empty-state.tsx`
+(`EmptyState`, `EventIllustration`) with styles in `globals.css`, so routes that
+do not load the dashboard stylesheet can use it.
+
+Use the illustration for a first-run page, and a Phosphor duotone icon
+(48–64 px) for filtered or secondary states. Use `inset` inside an existing white
+panel or list so it does not draw a second card. Applied to the workspace
+overview and Events list (first-run and filtered), owner and door attendee lists
+(no guests yet vs. no search match), the helper management panel and the
+helper's /check-in assignments page.
+
+Browser evidence: sample workspace first-run at desktop and 320 px, filtered
+Events search at desktop. Attendee, helper and assignment empty states need a
+signed-in hosted session and were checked by lint and typecheck only.
+
+### Logo · 18 December 2026
+
+Replaced the twelve-petal sunburst. It read as a generic flower or sun, blurred
+at small sizes, resembled another AI brand's terracotta burst and had no link to
+events. The new mark is a solid arched doorway with the sun rising through its
+threshold, cut out of its base: the Sunroom arch, a place people walk through
+together. It is one
+single-colour shape that holds at 16 px (`public/gadar.svg`), with a red tile
+favicon at `src/app/icon.svg`.
+
+The lockup keeps colour in the mark only. "Gadar" is ink, semibold, 24 px (22 px
+on small screens) with -0.03em tracking, replacing the red 29 px bold. This
+matches how comparable brands (Tix Africa, Eventbrite, Partiful, DICE, Paystack,
+Flutterwave) leave the name neutral. Rejected studies: a ticket-notched arch
+(read as a bust or keyhole), twin arches (read as an "M") and a door with a sun
+dot (read as a doorknob). An outlined-door variant was also studied; the user
+chose the solid doorway. The ticket footer's large wordmark uses the same mark
+(primary on ink) through `DoorMark` in site-footer.tsx.
+
+### Primary colour nudge · 18 December 2026
+
+Action moved from #C53B16 to #CC4418 (pressed #A92F10 to #AF3712) at the user's
+request. It is slightly brighter and less brown, on the same hue. Competitor
+oranges measured at Tix Africa #FC6435 and Eventbrite #F05537 fail 4.5 to 1 for
+white text (3.0 and 3.5). #CC4418 is the brightest step that keeps white text
+and action text on canvas at AA. Updated tokens, logo, favicon, demo artwork,
+social preview and the Supabase auth email templates in the repository. The
+hosted Supabase email templates are configured separately and still use the old
+value until they are pasted in again. UI-DIRECTIONS.html and UI-PREVIEW.html
+are historical studies and keep their original swatches.
+
+### Ticket footer and header actions · 18 December 2026
+
+The public footer (`src/components/site-footer.tsx`, `src/app/footer.css`) is
+Partiful's footer card cut into Eventporte's ticket shape. The ink card sits
+32 px from the page edges (16 px below 810 px), is close to a screen tall and
+ends in a full-width mark and "Gadar" wordmark. A dashed tear line meets each
+edge at a V notch and separates a barcode stub, drawn from the tagline. The stub
+sits right on wide screens. Below 810 px it moves under the body, the notches
+move to the side edges and the link columns fold into an accordion. Links point
+only at real routes and discovery filters.
+
+The header pairs a quiet "Log in" (white, divider border) with a filled
+"Create event", both 44 px tall with the 14 px control radius used by Share and
+search. The mobile menu stacks them at full width.
+
+Browser evidence: footer at 1440, 1200, 1024, 768 and 375 px; header on the
+homepage and an event page at desktop, mobile menu at 375 px.

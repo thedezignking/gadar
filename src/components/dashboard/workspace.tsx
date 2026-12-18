@@ -5,7 +5,6 @@ import { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  SquaresFourIcon,
   CalendarBlankIcon,
   GearSixIcon,
   CompassIcon,
@@ -14,6 +13,7 @@ import {
   ListIcon,
   SignOutIcon,
   ArrowRightIcon,
+  HouseSimpleIcon,
 } from "@phosphor-icons/react";
 import {
   Dialog,
@@ -85,7 +85,7 @@ function samples(): OrganizerEvent[] {
   ];
 }
 const nav = [
-  ["Overview", "/dashboard", SquaresFourIcon],
+  ["Overview", "/dashboard", HouseSimpleIcon],
   ["Events", "/dashboard/events", CalendarBlankIcon],
   ["Settings", "/dashboard/settings", GearSixIcon],
 ] as const;

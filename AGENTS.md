@@ -37,7 +37,7 @@ Inspect the current code and these records before making changes. Read this file
 
 Next.js App Router, React, TypeScript, Tailwind v4, shadcn/ui with Base UI, and Phosphor icons. Supabase supplies Postgres, authentication and storage. Resend supplies transactional email. Vercel is the approved host; production deployment is not established here.
 
-Use Sunroom throughout. Primary #C53B16, canvas #FAF9F6, ink #201D1B, apricot #FFBD71, plum #542746. Use the shared tokens in src/app/globals.css and components in src/components/ui. Typography is Avenir Next with a system fallback pending web licensing. Use Phosphor consistently, including within generated shadcn components.
+Use Sunroom throughout. Primary #CC4418, canvas #FAF9F6, ink #201D1B, apricot #FFBD71, plum #542746. Use the shared tokens in src/app/globals.css and components in src/components/ui. Typography is Avenir Next with a system fallback pending web licensing. Use Phosphor consistently, including within generated shadcn components.
 
 ## Current coverage · 17 December 2026
 

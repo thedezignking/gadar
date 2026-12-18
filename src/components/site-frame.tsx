@@ -9,6 +9,7 @@ import {
   ListIcon,
 } from "@phosphor-icons/react";
 import { Button } from "./ui/button";
+import SiteFooter from "./site-footer";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 type Panel = "Menu" | null;
 
@@ -51,19 +52,22 @@ export default function SiteFrame({
         <TicketIcon />
         My tickets
       </Link>
-      <button onClick={createEvent}>
-        <PlusIcon />
-        Create event
-      </button>
-      <Button
-        variant="outline"
-        onClick={() => {
-          setPanel(null);
-          router.push(signedIn ? "/dashboard/events" : "/login");
-        }}
-      >
-        {signedIn ? "My events" : "Log in"}
-      </Button>
+      <div className="nav-pair">
+        <Button
+          variant="outline"
+          className="nav-button nav-login"
+          onClick={() => {
+            setPanel(null);
+            router.push(signedIn ? "/dashboard/events" : "/login");
+          }}
+        >
+          {signedIn ? "My events" : "Log in"}
+        </Button>
+        <Button className="nav-button" onClick={createEvent}>
+          <PlusIcon weight="bold" />
+          Create event
+        </Button>
+      </div>
     </>
   );
   return (
@@ -84,19 +88,7 @@ export default function SiteFrame({
         </div>
       </header>
       {typeof children === "function" ? children(createEvent) : children}{" "}
-      <footer className="wrap">
-        <Link className="brand" href="/">
-          Gadar
-        </Link>
-        <span>Good things happen together.</span>
-        <Link href="/#explore">Discover</Link>
-        <Link
-          href={signedIn ? "/dashboard/tickets" : "/tickets"}
-          onClick={() => setPanel(null)}
-        >
-          My tickets
-        </Link>
-      </footer>
+      <SiteFooter signedIn={signedIn} createEvent={createEvent} />
       <Dialog
         open={!!panel}
         onOpenChange={(value) => {

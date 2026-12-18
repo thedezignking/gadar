@@ -1,5 +1,6 @@
 import "./discovery.css";
 import "./globals.css";
+import "./footer.css";
 import type { ReactNode } from "react";
 
 export const metadata = {

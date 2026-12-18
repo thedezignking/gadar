@@ -3,6 +3,8 @@ import { useEffect, useState, useTransition } from "react";
 import { helpers, type Helper } from "@/app/check-in/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/ui/empty-state";
+import { UserPlusIcon } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,
@@ -89,7 +91,20 @@ export default function ManageHelpers({
       )}
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
-      {!rows.length && <p>No helpers invited yet.</p>}
+      {!rows.length && (
+        <EmptyState
+          inset
+          level={3}
+          art={<UserPlusIcon size={48} weight="duotone" aria-hidden />}
+          title="No helpers invited yet"
+        >
+          {status === "published"
+            ? "Invite someone by email to help scan tickets at the door."
+            : status === "draft"
+              ? "You can invite helpers once the event is published."
+              : "Helper invitations are closed for this event."}
+        </EmptyState>
+      )}
       {rows.map((h) => (
         <div
           key={h.id}

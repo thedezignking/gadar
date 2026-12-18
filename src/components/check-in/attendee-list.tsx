@@ -6,6 +6,8 @@ import { attendees } from "@/app/dashboard/attendee-actions";
 import type { Attendee, AttendeePage } from "@/lib/attendees/model";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/ui/empty-state";
+import { MagnifyingGlassIcon, UsersThreeIcon } from "@phosphor-icons/react";
 export default function AttendeeList({
   id,
   door = false,
@@ -102,6 +104,28 @@ export default function AttendeeList({
         <p role="alert">{error}</p>
       ) : !data ? (
         <p role="status">Loading attendees…</p>
+      ) : !data.rows.length ? (
+        search ? (
+          <EmptyState
+            inset
+            art={
+              <MagnifyingGlassIcon size={48} weight="duotone" aria-hidden />
+            }
+            title="No matching attendees"
+          >
+            Try another name, email or ticket reference.
+          </EmptyState>
+        ) : (
+          <EmptyState
+            inset
+            art={<UsersThreeIcon size={56} weight="duotone" aria-hidden />}
+            title="No guests yet"
+          >
+            {door
+              ? "Guests appear here as soon as they register."
+              : "Share your event page. Guests appear here as soon as they register."}
+          </EmptyState>
+        )
       ) : (
         <>
           <p className="text-sm text-muted-foreground">
@@ -160,7 +184,6 @@ export default function AttendeeList({
               </tbody>
             </table>
           </div>
-          {!data.rows.length && <p>No matching attendees.</p>}
           {data.rows.length < data.matched && (
             <Button
               variant="outline"

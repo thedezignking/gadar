@@ -28,7 +28,7 @@ export function Artwork({ item, eager }: { item: Listing; eager?: boolean }) {
       />
     );
   const art = failed
-    ? ["#ffbd71", "#542746", "#c53b16", "Gadar"]
+    ? ["#ffbd71", "#542746", "#cc4418", "Gadar"]
     : designs[item.art];
   if (!art)
     return (

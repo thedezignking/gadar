@@ -20,6 +20,7 @@ import { useSearchParams } from "next/navigation";
 import {
   ArrowRightIcon,
   CalendarBlankIcon,
+  NotePencilIcon,
   PlusIcon,
   MagnifyingGlassIcon,
   TrashIcon,
@@ -28,6 +29,7 @@ import {
 import { useWorkspace, Logo } from "./workspace";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EmptyState, EventIllustration } from "@/components/ui/empty-state";
 import {
   Dialog,
   DialogContent,
@@ -66,40 +68,22 @@ function Heading({
   );
 }
 function Empty({ filtered = false }: { filtered?: boolean }) {
-  return (
-    <div className="workspace-empty">
-      {filtered ? (
-        <MagnifyingGlassIcon size={44} weight="duotone" aria-hidden />
-      ) : (
-        <svg aria-hidden viewBox="0 0 200 110" width="200" height="110">
-          <path d="M25 92Q100 -50 175 92Z" fill="#ffbd71" />
-          <g transform="rotate(-10 100 60)">
-            <rect
-              x="38"
-              y="24"
-              width="124"
-              height="70"
-              rx="12"
-              fill="#542746"
-            />
-            <path d="M130 27V91" stroke="#ffbd71" strokeDasharray="3 5" />
-            <circle cx="74" cy="59" r="14" fill="#c53b16" />
-            <path
-              d="M98 48H116M98 59H116M98 70H111"
-              stroke="#ffbd71"
-              strokeWidth="4"
-            />
-          </g>
-        </svg>
-      )}
-      <h2>{filtered ? "No matching events" : "Create your first event"}</h2>
-      <p>
-        {filtered
-          ? "Try another search or status."
-          : "Add event details and tickets to get started."}
-      </p>
-      {!filtered && <Create />}
-    </div>
+  return filtered ? (
+    <EmptyState
+      inset
+      art={<MagnifyingGlassIcon size={48} weight="duotone" aria-hidden />}
+      title="No matching events"
+    >
+      Try another search or status.
+    </EmptyState>
+  ) : (
+    <EmptyState
+      art={<EventIllustration />}
+      title="Your first event starts here."
+      action={<Create />}
+    >
+      Add the details, choose your tickets and bring your people together.
+    </EmptyState>
   );
 }
 export function DashboardView() {
@@ -155,12 +139,25 @@ export function DashboardView() {
             </div>
             {shown.length ? (
               <EventRows events={shown} />
+            ) : view === "Drafts" ? (
+              <EmptyState
+                inset
+                art={<NotePencilIcon size={48} weight="duotone" aria-hidden />}
+                title="No drafts"
+              >
+                Events you start but haven’t published are saved here.
+              </EmptyState>
             ) : (
-              <p className="p-8 text-muted-foreground">
-                {view === "Drafts"
-                  ? "You have no unfinished drafts."
-                  : "No upcoming events yet."}{" "}
-              </p>
+              <EmptyState
+                inset
+                art={
+                  <CalendarBlankIcon size={48} weight="duotone" aria-hidden />
+                }
+                title="No upcoming events"
+              >
+                Publish an event and it will show up here with its date and
+                registrations.
+              </EmptyState>
             )}
           </section>
         </>

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { assignments, type Assignment } from "@/app/check-in/actions";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { DoorOpenIcon } from "@phosphor-icons/react";
 export default function Assignments({ initial }: { initial: Assignment[] }) {
   const [rows, setRows] = useState(initial),
     [error, setError] = useState(""),
@@ -10,10 +12,13 @@ export default function Assignments({ initial }: { initial: Assignment[] }) {
   return (
     <div className="space-y-4">
       {!rows.length && (
-        <p>
-          No pending invitations or active helper assignments for this account.
-          Check that you signed in with the invited email.
-        </p>
+        <EmptyState
+          art={<DoorOpenIcon size={64} weight="duotone" aria-hidden />}
+          title="No check-in events yet"
+        >
+          When an organizer invites you to help at the door, the event appears
+          here. Check that you signed in with the invited email.
+        </EmptyState>
       )}
       {error && <p role="alert">{error}</p>}
       {rows.map((r) => (

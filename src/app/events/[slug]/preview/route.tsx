@@ -68,7 +68,7 @@ export async function GET(
           justifyContent: "center",
         }}
       >
-        <div style={{ color: "#c53b16", fontSize: 38 }}>Gadar · Demo</div>
+        <div style={{ color: "#cc4418", fontSize: 38 }}>Gadar · Demo</div>
         <div
           style={{
             fontSize: 64,

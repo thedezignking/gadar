@@ -1,0 +1,258 @@
+/*
+ * Site footer. Partiful's footer card (near full-bleed, almost a screen
+ * tall, columns that fold into an accordion on small screens, a wordmark
+ * that spans the whole card) cut into Eventporte's ticket: a dashed tear
+ * line, a V notch where it meets each edge and a barcode stub. The stub
+ * sits right on wide screens and below on narrow ones.
+ */
+.site-footer {
+  --gutter: 32px;
+  padding: 0 var(--gutter) var(--gutter);
+  margin-top: 80px;
+}
+.ticket {
+  /* V notch: --notch-w across the edge, --notch-d deep. */
+  --notch-w: 34px;
+  --notch-d: 12px;
+  --stub: clamp(150px, 17vw, 248px);
+  --tear-x: calc(100% - var(--stub));
+  --pad: clamp(28px, 4.5vw, 64px);
+  --soft: color-mix(in srgb, var(--background) 70%, transparent);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  min-height: clamp(560px, calc(100svh - 120px), 820px);
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--foreground);
+  color: var(--background);
+  -webkit-mask:
+    conic-gradient(from -56deg at var(--tear-x) var(--notch-d), #000 0deg, #0000 1.5deg 110.5deg, #000 112deg),
+    conic-gradient(from 124deg at var(--tear-x) calc(100% - var(--notch-d)), #000 0deg, #0000 1.5deg 110.5deg, #000 112deg);
+  -webkit-mask-composite: source-in;
+  mask:
+    conic-gradient(from -56deg at var(--tear-x) var(--notch-d), #000 0deg, #0000 1.5deg 110.5deg, #000 112deg),
+    conic-gradient(from 124deg at var(--tear-x) calc(100% - var(--notch-d)), #000 0deg, #0000 1.5deg 110.5deg, #000 112deg);
+  mask-composite: intersect;
+}
+.ticket :focus-visible {
+  outline-color: var(--apricot);
+}
+.ticket-main {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 64px;
+  min-width: 0;
+  padding: var(--pad) var(--pad) 0;
+}
+.ticket-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 40px;
+}
+.ticket-links {
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  gap: 36px 56px;
+}
+.fsec-title,
+.fsec-toggle {
+  color: var(--background);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.fsec-toggle {
+  display: none;
+}
+.fsec-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+}
+.fsec-list a,
+.fsec-list button {
+  color: var(--soft);
+  font-size: 16px;
+  text-align: left;
+  transition: color 160ms ease;
+}
+.ticket-note {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--background);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-align: right;
+  white-space: nowrap;
+}
+.ticket-note small {
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.ticket-wordmark {
+  display: flex;
+  align-items: center;
+  gap: 0.05em;
+  margin: 0 -0.02em calc(var(--pad) * 0.45);
+  color: var(--background);
+  font-size: 26.5cqi;
+  font-weight: 700;
+  letter-spacing: -0.065em;
+  line-height: 0.8;
+  white-space: nowrap;
+}
+.ticket-wordmark svg {
+  flex: none;
+  width: 0.86em;
+  height: 0.86em;
+  color: var(--primary);
+}
+.ticket-stub {
+  --inset-y: calc(var(--pad) + 8px);
+  --inset-x: clamp(28px, 3vw, 44px);
+  position: relative;
+}
+.ticket-stub::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--notch-d) + 6px);
+  bottom: calc(var(--notch-d) + 6px);
+  left: -1px;
+  width: 2px;
+  background: linear-gradient(var(--soft) 10px, #0000 0) 0 0 / 2px 17px
+    repeat-y;
+  opacity: 0.55;
+}
+.barcode {
+  position: absolute;
+  top: var(--inset-y);
+  right: var(--inset-x);
+  bottom: var(--inset-y);
+  left: var(--inset-x);
+  width: calc(100% - 2 * var(--inset-x));
+  height: calc(100% - 2 * var(--inset-y));
+  color: var(--background);
+}
+.barcode-h {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fsec-list a:hover,
+  .fsec-list button:hover {
+    color: var(--background);
+  }
+}
+
+@media (max-width: 1340px) {
+  .ticket-links {
+    grid-template-columns: repeat(2, max-content);
+  }
+}
+
+/* Partiful folds its columns at the same width. The tear turns horizontal. */
+@media (max-width: 809px) {
+  .site-footer {
+    --gutter: 16px;
+    margin-top: 56px;
+  }
+  .ticket {
+    --stub-h: 104px;
+    --tear-y: calc(100% - var(--stub-h));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) var(--stub-h);
+    min-height: clamp(600px, calc(100svh - 96px), 760px);
+    -webkit-mask:
+      conic-gradient(from 214deg at var(--notch-d) var(--tear-y), #000 0deg, #0000 1.5deg 110.5deg, #000 112deg),
+      conic-gradient(from 34deg at calc(100% - var(--notch-d)) var(--tear-y), #000 0deg, #0000 1.5deg 110.5deg, #000 112deg);
+    -webkit-mask-composite: source-in;
+    mask:
+      conic-gradient(from 214deg at var(--notch-d) var(--tear-y), #000 0deg, #0000 1.5deg 110.5deg, #000 112deg),
+      conic-gradient(from 34deg at calc(100% - var(--notch-d)) var(--tear-y), #000 0deg, #0000 1.5deg 110.5deg, #000 112deg);
+    mask-composite: intersect;
+  }
+  .ticket-main {
+    --pad: 24px;
+    gap: 48px;
+  }
+  .ticket-top {
+    flex-direction: column;
+    gap: 32px;
+  }
+  .ticket-links {
+    display: block;
+    width: 100%;
+  }
+  .fsec {
+    border-bottom: 1px solid color-mix(in srgb, var(--background) 14%, transparent);
+  }
+  .fsec-title {
+    display: none;
+  }
+  .fsec-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 60px;
+  }
+  .fsec-toggle svg {
+    transition: rotate 200ms ease;
+  }
+  .fsec[data-open] .fsec-toggle svg {
+    rotate: 180deg;
+  }
+  .fsec-list {
+    display: none;
+    gap: 4px;
+    margin: 0 0 16px;
+  }
+  .fsec[data-open] .fsec-list {
+    display: flex;
+  }
+  .fsec-list a,
+  .fsec-list button {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  .ticket-note {
+    text-align: left;
+    white-space: normal;
+  }
+  .ticket-wordmark {
+    margin-bottom: 30px;
+  }
+  .ticket-stub {
+    --inset-y: 22px;
+    --inset-x: 24px;
+  }
+  .ticket-stub::before {
+    top: -1px;
+    right: calc(var(--notch-d) + 6px);
+    bottom: auto;
+    left: calc(var(--notch-d) + 6px);
+    width: auto;
+    height: 2px;
+    background: linear-gradient(90deg, var(--soft) 10px, #0000 0) 0 0 / 17px
+      2px repeat-x;
+  }
+  .barcode-v {
+    display: none;
+  }
+  .barcode-h {
+    display: block;
+  }
+}
