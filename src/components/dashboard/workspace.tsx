@@ -35,11 +35,10 @@ type Store = {
   events: OrganizerEvent[];
   remove: (id: string) => void;
   notify: (title: string, text: string) => void;
+  /** TEMPORARY (design review): show the previous event cards. */
+  beforeCards: boolean;
 };
 const Context = createContext<Store | null>(null);
-// TEMPORARY (design review): the preview workspace opens with sample events.
-// Set to false to restore the empty new-organizer default.
-const PREVIEW_SAMPLES = true;
 export function useWorkspace() {
   const store = useContext(Context);
   if (!store) throw new Error("Workspace missing");
@@ -51,43 +50,122 @@ function samples(): OrganizerEvent[] {
   const start = Math.floor(Date.now() / 3600000) * 3600000;
   const date = (days: number) =>
     new Date(start + days * 86400000).toISOString();
+  const event = (
+    id: string,
+    title: string,
+    status: string,
+    days: number | null,
+    location: string | null,
+    art: string | null,
+    issued?: number,
+    capacity?: number,
+    extra: Partial<OrganizerEvent> = {},
+  ): OrganizerEvent => ({
+    id: "sample-" + id,
+    title,
+    slug:
+      status === "published"
+        ? title.toLowerCase().replace(/[^a-z0-9]+/g, "-")
+        : null,
+    status,
+    starts_at: days === null ? null : date(days),
+    location,
+    artwork: art && "/art/" + art + ".webp",
+    issued,
+    capacity,
+    ...extra,
+  });
   return [
-    {
-      id: "sample-print",
-      title: "Lagos Print Club",
-      slug: "lagos-print-club",
-      status: "published",
-      starts_at: date(8),
-      location: "Yaba, Lagos",
-      artwork: "/art/3.webp",
-    },
-    {
-      id: "sample-assembly",
-      title: "Design Assembly Lagos",
-      slug: null,
-      status: "draft",
-      starts_at: null,
-      location: null,
-      artwork: null,
-    },
-    {
-      id: "sample-sound",
-      title: "The Lagos Sound Sessions",
-      slug: "the-lagos-sound-sessions",
-      status: "published",
-      starts_at: date(15),
-      location: "Muri Okunola Park, Lagos",
-      artwork: "/art/0.webp",
-    },
-    {
-      id: "sample-ended",
-      title: "A weekend with the community",
-      slug: null,
-      status: "ended",
-      starts_at: date(-14),
-      location: "Lagos",
-      artwork: "/art/8.webp",
-    },
+    event(
+      "print",
+      "Lagos Print Club",
+      "published",
+      2,
+      "Yaba, Lagos",
+      "3",
+      86,
+      120,
+    ),
+    event("assembly", "Design Assembly Lagos", "draft", null, null, null),
+    event(
+      "sound",
+      "The Lagos Sound Sessions",
+      "published",
+      8,
+      "Muri Okunola Park, Lagos",
+      "0",
+      212,
+      250,
+    ),
+    event(
+      "run",
+      "Run the City",
+      "postponed",
+      6,
+      "Onikan, Lagos",
+      "6",
+      140,
+      300,
+    ),
+    event(
+      "picnic",
+      "Palmwine Picnic",
+      "published",
+      12,
+      "Jabi Lake Park, Abuja",
+      "2",
+      150,
+      150,
+    ),
+    event(
+      "jazz",
+      "Jazz on the Terrace",
+      "published",
+      19,
+      "Wuse 2, Abuja",
+      "7",
+      18,
+      80,
+      { changes: true },
+    ),
+    event(
+      "jollof",
+      "Sunday Jollof Club",
+      "draft",
+      26,
+      "Lekki Phase 1, Lagos",
+      "5",
+    ),
+    event(
+      "after",
+      "After Dark",
+      "cancelled",
+      10,
+      "GRA Phase 2, Port Harcourt",
+      "1",
+      35,
+      200,
+    ),
+    event(
+      "ended",
+      "A weekend with the community",
+      "ended",
+      -14,
+      "Lagos",
+      "8",
+      60,
+      60,
+    ),
+    event(
+      "summit",
+      "Build Africa Summit",
+      "ended",
+      -30,
+      "Central Business District, Abuja",
+      "4",
+      412,
+      500,
+    ),
   ];
 }
 const nav = [
@@ -112,13 +190,19 @@ export default function Workspace({
     ? "/preview/dashboard"
     : "/dashboard";
   const [localEvents, setLocalEvents] = useState<OrganizerEvent[]>([]);
+  const [beforeCards, setBeforeCards] = useState(false);
   const [sample, setIdentity] = useState(initial),
-    [events, setEvents] = useState(() =>
-      preview && PREVIEW_SAMPLES ? samples() : records,
-    ),
-    [populated, setPopulated] = useState(preview && PREVIEW_SAMPLES),
+    [events, setEvents] = useState(records),
+    [populated, setPopulated] = useState(false),
     [modal, setModal] = useState<{ title: string; text: string } | null>(null),
     [menu, showMenu] = useState(false);
+  // /preview/dashboard?demo opens the preview with the sample events.
+  useEffect(() => {
+    if (!preview || !new URLSearchParams(location.search).has("demo")) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setEvents(samples());
+    setPopulated(true);
+  }, [preview]);
   useEffect(() => {
     if (!preview) return;
     try {
@@ -264,6 +348,7 @@ export default function Workspace({
         events: [...localEvents, ...events],
         remove: (id) => setEvents(events.filter((e) => e.id !== id)),
         notify: (title, text) => setModal({ title, text }),
+        beforeCards: preview && beforeCards,
       }}
     >
       <div className="workspace">
@@ -301,10 +386,32 @@ export default function Workspace({
                 <span> Changes stay in this browser.</span>
               </p>
               {(path === basePath || path === basePath + "/events") && (
-                <button onClick={switchSample}>
-                  {populated ? "Show new organizer" : "Show sample events"}
-                  <ArrowRightIcon size={16} />
-                </button>
+                <div className="workspace-preview-actions">
+                  {/* TEMPORARY (design review): before/after event cards. */}
+                  <div
+                    className="workspace-compare"
+                    role="group"
+                    aria-label="Event cards"
+                  >
+                    <span>Cards</span>
+                    {[
+                      ["Before", true],
+                      ["After", false],
+                    ].map(([label, value]) => (
+                      <button
+                        key={label as string}
+                        aria-pressed={beforeCards === value}
+                        onClick={() => setBeforeCards(value as boolean)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <button onClick={switchSample}>
+                    {populated ? "Show new organizer" : "Show sample events"}
+                    <ArrowRightIcon size={16} />
+                  </button>
+                </div>
               )}
             </div>
           )}

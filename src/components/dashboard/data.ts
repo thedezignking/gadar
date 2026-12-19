@@ -37,6 +37,24 @@ export async function dashboardData() {
     website: organizer.website || "",
     logo: await image(organizer.logo_path),
   };
+  // Places for the cards' registration meter. Row-level security limits this
+  // to the owner's events; if it fails the cards simply omit the meter.
+  const places = new Map<string, { issued: number; capacity: number }>();
+  const published = (events || [])
+    .filter((e) => e.status !== "draft")
+    .map((e) => e.id);
+  if (published.length) {
+    const { data: types } = await db
+      .from("ticket_types")
+      .select("event_id,issued,quantity")
+      .in("event_id", published);
+    for (const t of types || []) {
+      const p = places.get(t.event_id) || { issued: 0, capacity: 0 };
+      p.issued += t.issued;
+      p.capacity += t.quantity;
+      places.set(t.event_id, p);
+    }
+  }
   const records: OrganizerEvent[] = await Promise.all(
     (events || []).map(
       async ({ editor_revision, published_revision, ...e }) => ({
@@ -45,6 +63,7 @@ export async function dashboardData() {
         artwork: await image(e.artwork_path),
         changes:
           e.status === "published" && editor_revision !== published_revision,
+        ...places.get(e.id),
       }),
     ),
   );

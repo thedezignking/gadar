@@ -251,3 +251,45 @@ Focus and selection now share warm tokens instead of a 3 px ink outline:
 - Text tabs have 8 px internal room so their rounded focus ring is not clipped.
 The ring passes 3:1 against white and canvas (4.76 and 4.53). The dark footer
 keeps its apricot focus colour. Checked on desktop and in the 375 px drawer.
+
+### Overview tabs, section links and event cards · 18 December 2026
+
+- **Shadows mean "above the page".** Use them only for menus, dialogs and the
+  My tickets switch. Never on content in a list: cards, rows and panels stay
+  flat (filled or containerless).
+- **Active tab bar stays ink.** Red marks actions and focus. Tab counts are
+  plain numerals in the label's own size, like Stripe and Linear: muted
+  normally, with the active count in pressed red (#AF3712). We tried tinted
+  pills and dropped them, because a single digit makes a circle that reads as
+  an unread badge. Tabs announce as "Upcoming, 4".
+- **Section links ("View all")** are plain ink text with a muted chevron and no
+  underline, like Eventbrite's section links. Underlines stay on links inside
+  sentences and next to other text.
+- **Event cards are posters.** The artwork leads, at 4:3 with an 18 px radius
+  (a 28 px squircle where supported). Text sits on the page with no container:
+  - On the image: a white date tag (day, with the month in pressed red) and a
+    dark countdown or status tag.
+  - Below the image: the name, then weekday, time and venue, then a
+    registration meter (count over capacity, with a primary bar that turns green
+    when full).
+  - Past events show their final count instead of a meter.
+  - Drafts show the event illustration with "Continue editing".
+
+  The name's button covers the whole card. ↗ and delete sit above it. Hover
+  zooms the artwork slightly (off under reduced motion). Keyboard focus rings
+  the artwork, following its curve (2 px white gap, then a 2 px ring), and
+  underlines the name. A loose outline around image and text together read as
+  a box. The grid auto-fills at 240 px minimum, so one column on
+  phones.
+  Class prefix `ecard-`, because `.poster` belongs to discovery.
+- **Registration totals** come from `ticket_types.issued/quantity`, which the
+  owner's client can already read under row-level security. If the read fails,
+  the cards drop the meter rather than failing the workspace. This is not yet
+  verified against hosted data.
+- **Temporary:** the preview banner has a Cards Before/After toggle that
+  renders the previous rows (`.legacy-rows`, `beforeCards` in the workspace
+  context) for comparison. Delete both once the review is done.
+- **Demo link:** /preview/dashboard?demo opens the preview with ten sample
+  events covering every card state: upcoming, full, unapplied edits, two kinds
+  of draft, postponed, cancelled and ended. Plain /preview/dashboard keeps the
+  empty new-organizer default.

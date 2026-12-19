@@ -19,6 +19,7 @@ import { useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowRightIcon,
+  CaretRightIcon,
   CalendarBlankIcon,
   NotePencilIcon,
   PlusIcon,
@@ -39,6 +40,7 @@ import {
 } from "@/components/ui/dialog";
 import { deleteDraft } from "@/app/dashboard/actions";
 import {
+  dateParts,
   eventDate,
   eventCounts,
   eventStatuses,
@@ -124,18 +126,27 @@ export function DashboardView() {
           <section className="event-section">
             <div className="workspace-section-head">
               <div className="workspace-tabs">
-                {["Upcoming", "Drafts"].map((v) => (
+                {(
+                  [
+                    ["Upcoming", upcoming.length],
+                    ["Drafts", drafts.length],
+                  ] as const
+                ).map(([v, n]) => (
                   <button
                     aria-pressed={v === view}
+                    aria-label={`${v}, ${n}`}
                     onClick={() => set(v)}
                     key={v}
                   >
                     {v}
+                    <span className="tab-count" aria-hidden>
+                      {n}
+                    </span>
                   </button>
                 ))}
               </div>
               <Link href="/dashboard/events">
-                View all <ArrowRightIcon />
+                View all <CaretRightIcon size={14} weight="bold" aria-hidden />
               </Link>
             </div>
             {shown.length ? (
@@ -174,8 +185,44 @@ function LogoutError() {
   ) : null;
 }
 
+/** Registration meter: places taken against places offered. */
+function Places({ issued, capacity }: { issued: number; capacity: number }) {
+  const full = issued >= capacity;
+  return (
+    <div className="ecard-places" data-full={full || undefined}>
+      <p>
+        {full ? (
+          <strong>Full</strong>
+        ) : (
+          <strong>{issued.toLocaleString("en-NG")}</strong>
+        )}
+        <span>
+          {full
+            ? capacity.toLocaleString("en-NG") + " registered"
+            : "/ " + capacity.toLocaleString("en-NG") + " registered"}
+        </span>
+      </p>
+      <span className="ecard-meter" aria-hidden>
+        <span
+          style={{ width: Math.min(100, (issued / capacity) * 100) + "%" }}
+        />
+      </span>
+    </div>
+  );
+}
+
+/** "Today", "Tomorrow" or "In 8 days" for upcoming events. */
+function countdown(value: string | null) {
+  if (!value) return null;
+  const days = Math.ceil((new Date(value).getTime() - Date.now()) / 86400000);
+  if (days < 0) return null;
+  if (days === 0) return "Today";
+  if (days === 1) return "Tomorrow";
+  return "In " + days + " days";
+}
+
 export function EventRows({ events }: { events: OrganizerEvent[] }) {
-  const { preview, remove, notify, basePath } = useWorkspace();
+  const { preview, remove, notify, basePath, beforeCards } = useWorkspace();
   const router = useRouter();
   const [deleting, setDelete] = useState<OrganizerEvent | null>(null),
     [pending, start] = useTransition(),
@@ -193,67 +240,163 @@ export function EventRows({ events }: { events: OrganizerEvent[] }) {
   }
   return (
     <>
-      <ul className="event-rows">
-        {events.map((e) => (
-          <li key={e.id}>
-            <div className="row-art">
-              {e.artwork ? (
-                <Logo src={e.artwork} />
-              ) : (
-                <CalendarBlankIcon size={28} weight="duotone" aria-hidden />
-              )}
-            </div>
-            <div className="row-info">
-              <h3>{e.title}</h3>
-              <p>{eventDate(e.starts_at)}</p>
-              {e.location && <small>{e.location}</small>}
-            </div>
-            <div className="row-status">
-              <EventStatus status={e.status} />
-              {e.changes && <UnappliedEdits />}
-            </div>
-            <div className="row-actions">
-              {e.status === "published" && e.slug && (
-                <Link
-                  href={
-                    preview && !e.id.startsWith("sample-")
-                      ? "/preview/events/" + e.id
-                      : "/events/" + e.slug
-                  }
-                  aria-label={
-                    (e.id.startsWith("sample-") ? "View demo " : "View ") +
-                    e.title
-                  }
-                >
-                  <ArrowUpRightIcon size={20} />
-                </Link>
-              )}
-              <button
-                onClick={() => manage(e)}
-                aria-label={
-                  (e.status === "draft" ? "Continue editing " : "Manage ") +
-                  e.title
-                }
-              >
-                {e.status === "draft" ? "Continue editing" : "Manage event"}
-                <ArrowRightIcon aria-hidden size={16} />
-              </button>
-              {e.status === "draft" && (
-                <button
-                  className="delete-draft"
-                  aria-label={"Delete draft " + e.title}
-                  onClick={() => {
-                    setError("");
-                    setDelete(e);
-                  }}
-                >
-                  <TrashIcon size={19} />
+      {/* TEMPORARY (design review): the previous cards, for before/after. */}
+      {beforeCards ? (
+        <ul className="legacy-rows">
+          {events.map((e) => (
+            <li key={e.id}>
+              <div className="row-art">
+                {e.artwork ? (
+                  <Logo src={e.artwork} />
+                ) : (
+                  <CalendarBlankIcon size={28} weight="duotone" aria-hidden />
+                )}
+              </div>
+              <div className="row-info">
+                <h3>{e.title}</h3>
+                <p>{eventDate(e.starts_at)}</p>
+                {e.location && <small>{e.location}</small>}
+              </div>
+              <div className="row-status">
+                <EventStatus status={e.status} />
+                {e.changes && <UnappliedEdits />}
+              </div>
+              <div className="row-actions">
+                {e.status === "published" && e.slug && (
+                  <Link
+                    href={"/events/" + e.slug}
+                    aria-label={"View " + e.title}
+                  >
+                    <ArrowUpRightIcon size={20} />
+                  </Link>
+                )}
+                <button onClick={() => manage(e)}>
+                  {e.status === "draft" ? "Continue editing" : "Manage event"}
+                  <ArrowRightIcon aria-hidden size={16} />
                 </button>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+                {e.status === "draft" && (
+                  <button
+                    className="delete-draft"
+                    aria-label={"Delete draft " + e.title}
+                    onClick={() => {
+                      setError("");
+                      setDelete(e);
+                    }}
+                  >
+                    <TrashIcon size={19} />
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul className="event-rows">
+          {events.map((e) => {
+            const when = dateParts(e.starts_at);
+            const live = e.status === "published";
+            const draft = e.status === "draft";
+            const soon = live ? countdown(e.starts_at) : null;
+            return (
+              <li key={e.id} className="ecard" data-status={e.status}>
+                <div className="ecard-art">
+                  {e.artwork ? <Logo src={e.artwork} /> : <EventIllustration />}
+                  {when && (
+                    <span className="ecard-date" aria-hidden>
+                      <strong>{when.day}</strong>
+                      {when.month}
+                    </span>
+                  )}
+                  {live ? (
+                    soon && (
+                      <span className="ecard-tag" suppressHydrationWarning>
+                        {soon}
+                      </span>
+                    )
+                  ) : (
+                    <span className="ecard-tag">
+                      {e.status.charAt(0).toUpperCase() + e.status.slice(1)}
+                    </span>
+                  )}
+                </div>
+                <div className="ecard-body">
+                  <h3>
+                    <button
+                      className="ecard-main"
+                      onClick={() => manage(e)}
+                      aria-label={
+                        (draft ? "Continue editing " : "Manage ") + e.title
+                      }
+                    >
+                      {e.title}
+                    </button>
+                  </h3>
+                  <p className="ecard-meta">
+                    {when
+                      ? [when.weekday, when.time]
+                          .concat(e.location || [])
+                          .join(" · ")
+                      : "Date not set"}
+                  </p>
+                  {e.changes && <UnappliedEdits />}
+                  <div className="ecard-foot">
+                    {live && e.capacity ? (
+                      <Places issued={e.issued ?? 0} capacity={e.capacity} />
+                    ) : draft ? (
+                      <span className="ecard-next">
+                        Continue editing
+                        <CaretRightIcon size={14} weight="bold" aria-hidden />
+                      </span>
+                    ) : (
+                      e.capacity !== undefined && (
+                        <p className="ecard-final">
+                          <strong>
+                            {(e.issued ?? 0).toLocaleString("en-NG")}
+                          </strong>{" "}
+                          registered
+                        </p>
+                      )
+                    )}
+                    {live && e.slug && (
+                      <Link
+                        className="ecard-action"
+                        href={
+                          preview && !e.id.startsWith("sample-")
+                            ? "/preview/events/" + e.id
+                            : "/events/" + e.slug
+                        }
+                        aria-label={
+                          (e.id.startsWith("sample-")
+                            ? "View demo "
+                            : "View ") +
+                          e.title +
+                          " public page"
+                        }
+                        title="View public page"
+                      >
+                        <ArrowUpRightIcon size={18} />
+                      </Link>
+                    )}
+                    {draft && (
+                      <button
+                        className="ecard-action delete-draft"
+                        aria-label={"Delete draft " + e.title}
+                        title="Delete draft"
+                        onClick={() => {
+                          setError("");
+                          setDelete(e);
+                        }}
+                      >
+                        <TrashIcon size={18} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
       <Dialog
         open={!!deleting}
         onOpenChange={(v) => {
